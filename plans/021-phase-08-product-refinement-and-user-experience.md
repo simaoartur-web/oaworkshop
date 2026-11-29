@@ -1,6 +1,6 @@
 # Plano 021 · Fase 08 — Product Refinement & User Experience
 
-- **Estado:** **FASE 08.2 CONCLUÍDA (`PR #4` · `af9d596`, candidato `01675b8`) · FASE 08.3 EM EXECUÇÃO** *(aprovação inicial `37daad0` em `2026-11-25 11:27+02:00`; autorização de merge da Fase 08.2 e arranque da Fase 08.3 em `2026-11-26 19:06+02:00`)*
+- **Estado:** **FASE 08.2 CONCLUÍDA (`PR #4` · `af9d596`) · FASE 08.3 CONCLUÍDA (`PR #5` · `205c1f2`, candidato `f435f2a`, `150/150` Vitest, `0` vulnerabilidades, CI `quality-gate` + `e2e-visual` PASS) · FASE 08.4 EM EXECUÇÃO** *(autorização de encerramento da 08.3 e arranque da 08.4 em `2026-11-29 22:10+02:00`)*
 - **Branch documental:** `codex/docs-f08-plan-021`
 - **Base canónica preservada (`origin/codex/f02-integration-preview`):** `1abaa9d26bc10bc44a65584479d36781494c9e60` (`1abaa9d` — Versão Demonstrativa Fases 00–07 oficialmente encerrada)
 - **Estado de `main` / Website Público (`oaworkshop`):** `e468fe7cb043844855c529477616f6e873c45190` *(100% intocado)*
@@ -86,6 +86,11 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
   - Inputs/selects uniformizados a `44px`, placeholders legíveis sem truncamento e estado desactivado em `Limpar filtros` quando vazio;
   - Testes unitários de formatação + relatórios `08-3-DATA-01`, `08-3-FE-01`, `08-3-QA-01`.
 - **Critérios de Aceitação:** `0` datas ISO cruas ou enums internos em PT/EN nos módulos `01`..`11`; `0` placeholders truncados em `1440px`/`768px`; `quality-gate` + `e2e-visual` 100% PASS.
+- **Estado:** **CONCLUÍDA** (`PR #5` · `205c1f246aac4cf840f054f58c2bd6c9c1cfc867`, candidato `f435f2a`).
+- **Melhorias menores futuras registadas (a endereçar em 08.5/08.6):**
+  1. Alvos tácteis dos botões de acção nas notificações (`44px` mínimo);
+  2. Política explícita de formatação de timestamps completos por fuso horário (`Africa/Maputo` vs `Europe/Rome`);
+  3. Cobertura visual sistemática em `PT` e `EN`.
 
 ### Missão **08.4** — Produtividade do Núcleo Operacional (`01`–`04`) & Refinamento do Motor 3D (`R-06`, `R-07`, `R-08`, `R-13`)
 - **Branches:** `codex/f084-core-3d-agent-b` (`@agent-b`, `T2`) → `codex/f084-qa-agent-d` (`@agent-d`, `T1`) → `codex/f084-integration-candidate` → PR para `codex/f02-integration-preview`
