@@ -23,6 +23,8 @@ export interface ModelViewerStageProps {
   telemetry: LoadedModelTelemetry;
   settings: ModelStageViewSettings;
   reduceMotion?: boolean;
+  /** Immersive stage mode maximizes canvas viewport height. */
+  immersive?: boolean;
   /** Controlled reset epoch — increment only for explicit ErrorBoundary / WebGL recovery remounts. */
   stageResetKey?: number;
   onWebGLContextLost?: () => void;
@@ -290,6 +292,7 @@ export function ModelViewerStage({
   telemetry,
   settings,
   reduceMotion = false,
+  immersive = false,
   stageResetKey = 0,
   onWebGLContextLost,
   onWebGLContextRestored,
@@ -327,6 +330,17 @@ export function ModelViewerStage({
     };
   }, [stageResetKey]);
 
+  // Trigger clean R3F ResizeObserver sync when immersive viewport layout changes
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [immersive]);
+
   const activePose = useMemo(
     () =>
       computeCameraPoseForPreset(
@@ -363,7 +377,12 @@ export function ModelViewerStage({
       data-dpr-cap={String(renderProfile.maxDpr)}
       data-power-preference="default"
       data-preserve-drawing-buffer="false"
-      className="relative w-full h-[340px] sm:h-[420px] lg:h-[470px] bg-[#050505] border border-white/10 overflow-hidden select-none"
+      data-immersive={String(immersive)}
+      className={`relative w-full bg-[#050505] border border-white/10 overflow-hidden select-none ${
+        immersive
+          ? 'h-[calc(100dvh-132px)] min-h-[480px]'
+          : 'h-[420px] sm:h-[520px] lg:h-[600px] xl:h-[640px]'
+      }`}
     >
       <p className="sr-only" aria-live="polite">
         {`${dict.stage.activeCameraBadge}: ${presetLabel}. ${
@@ -404,43 +423,47 @@ export function ModelViewerStage({
         </span>
       </div>
 
-      {/* Interactive R3F Canvas — Preserved across model swaps, On-Demand, DPR <= 1.5 */}
+      {/* Interactive R3F Canvas — Fills 100% stage container across 375/768/1440px, On-Demand, DPR <= 1.5 */}
       {canRenderCanvas && (
-        <ModelViewerErrorBoundary
-          resetKey={stageResetKey}
-          onError={(err) => onStageRenderError?.(err)}
-        >
-          <Canvas
-            key={stageResetKey}
-            frameloop="demand"
-            dpr={renderProfile.dpr}
-            resize={{ scroll: false, debounce: { scroll: 0, resize: 50 } }}
-            camera={{
-              position: activePose.position,
-              fov: 42,
-              near: activePose.near,
-              far: activePose.far,
-            }}
-            gl={{
-              antialias: renderProfile.antialias,
-              powerPreference: 'default',
-              preserveDrawingBuffer: false,
-            }}
-            onCreated={handleCanvasCreated}
+        <div className="absolute inset-0 h-full w-full">
+          <ModelViewerErrorBoundary
+            resetKey={stageResetKey}
+            onError={(err) => onStageRenderError?.(err)}
           >
-            <StageSceneController
-              scene={scene}
-              telemetry={telemetry}
-              settings={settings}
-              onWebGLContextLost={onWebGLContextLost}
-              onWebGLContextRestored={onWebGLContextRestored}
-            />
-          </Canvas>
-        </ModelViewerErrorBoundary>
+            <Canvas
+              key={stageResetKey}
+              className="block h-full w-full"
+              style={{ width: '100%', height: '100%', display: 'block' }}
+              frameloop="demand"
+              dpr={renderProfile.dpr}
+              resize={{ scroll: false, debounce: { scroll: 0, resize: 50 } }}
+              camera={{
+                position: activePose.position,
+                fov: 42,
+                near: activePose.near,
+                far: activePose.far,
+              }}
+              gl={{
+                antialias: renderProfile.antialias,
+                powerPreference: 'default',
+                preserveDrawingBuffer: false,
+              }}
+              onCreated={handleCanvasCreated}
+            >
+              <StageSceneController
+                scene={scene}
+                telemetry={telemetry}
+                settings={settings}
+                onWebGLContextLost={onWebGLContextLost}
+                onWebGLContextRestored={onWebGLContextRestored}
+              />
+            </Canvas>
+          </ModelViewerErrorBoundary>
+        </div>
       )}
 
-      {/* Bottom Overlay: Honest Provenance Watermark & On-Demand Note */}
-      <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
+      {/* Provenance Watermark positioned cleanly above floating controls dock */}
+      <div className="pointer-events-none absolute bottom-[68px] left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2">
         <span
           data-testid="stage-provenance-watermark"
           className="px-2.5 py-1 bg-[#111111]/90 border border-white/12 text-[10px] font-mono uppercase tracking-[0.16em] text-[#CE826D]"

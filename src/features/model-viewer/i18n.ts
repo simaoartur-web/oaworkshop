@@ -19,6 +19,10 @@ export interface ModelViewerDictionary {
     topView: string;
     frontView: string;
     sideView: string;
+    isometricShort: string;
+    topShort: string;
+    frontShort: string;
+    sideShort: string;
     actionsGroupLabel: string;
     recenterModel: string;
     resetInitialView: string;
@@ -29,6 +33,11 @@ export interface ModelViewerDictionary {
     toggleAxes: string;
     toggleWireframe: string;
     toggleHelp: string;
+    enterImmersive: string;
+    exitImmersive: string;
+    toggleInspector: string;
+    showInspector: string;
+    hideInspector: string;
     helpTitle: string;
     helpRotate: string;
     helpZoom: string;
@@ -126,6 +135,10 @@ const PT_DICTIONARY: ModelViewerDictionary = {
     topView: 'Vista superior',
     frontView: 'Vista frontal',
     sideView: 'Vista lateral',
+    isometricShort: 'ISO',
+    topShort: 'SUP',
+    frontShort: 'FRT',
+    sideShort: 'LAT',
     actionsGroupLabel: 'Enquadramento e zoom',
     recenterModel: 'Recentrar modelo',
     resetInitialView: 'Repor vista inicial',
@@ -136,6 +149,11 @@ const PT_DICTIONARY: ModelViewerDictionary = {
     toggleAxes: 'Eixos',
     toggleWireframe: 'Contorno / malha',
     toggleHelp: 'Ajuda de navegação',
+    enterImmersive: 'Modo Imersivo',
+    exitImmersive: 'Sair do Modo Imersivo',
+    toggleInspector: 'Inspector',
+    showInspector: 'Mostrar ficha técnica',
+    hideInspector: 'Ocultar ficha técnica',
     helpTitle: 'Como explorar o modelo 3D',
     helpRotate: 'Rodar: arraste com o botão esquerdo do rato ou com um dedo.',
     helpZoom: 'Aproximar / afastar: rode a roda do rato, faça pinça ou use os botões + / −.',
@@ -249,6 +267,10 @@ const EN_DICTIONARY: ModelViewerDictionary = {
     topView: 'Top view',
     frontView: 'Front view',
     sideView: 'Side view',
+    isometricShort: 'ISO',
+    topShort: 'TOP',
+    frontShort: 'FRT',
+    sideShort: 'SIDE',
     actionsGroupLabel: 'Framing and zoom',
     recenterModel: 'Recenter model',
     resetInitialView: 'Reset initial view',
@@ -259,6 +281,11 @@ const EN_DICTIONARY: ModelViewerDictionary = {
     toggleAxes: 'Axes',
     toggleWireframe: 'Edges / wireframe',
     toggleHelp: 'Navigation help',
+    enterImmersive: 'Immersive Mode',
+    exitImmersive: 'Exit Immersive Mode',
+    toggleInspector: 'Inspector',
+    showInspector: 'Show technical sheet',
+    hideInspector: 'Hide technical sheet',
     helpTitle: 'How to explore the 3D model',
     helpRotate: 'Rotate: drag with the left mouse button or one finger.',
     helpZoom: 'Zoom in / out: scroll the mouse wheel, pinch, or use the + / − buttons.',

@@ -23,6 +23,7 @@ import type {
   ModelViewerProjectContext,
 } from '../model-viewer/contracts';
 import { getModelViewerDictionary } from '../model-viewer/i18n';
+import { formatStudioBaseLabel } from '../../utils/editorialFormatting';
 
 /**
  * Contract source descriptor passed from Agent A's Model Engine (`src/features/model-engine`)
@@ -119,6 +120,9 @@ export interface ModelViewerIntegrationProps {
   availableDemoAssets: readonly DemoModelCatalogEntry[];
   resolution: ResolvedProjectModelResolution;
   callbacks: ModelViewerCallbacks;
+  immersive?: boolean;
+  onToggleImmersive?: () => void;
+  reduceMotion?: boolean;
 }
 
 export function buildModelSourceFromResolution(
@@ -258,7 +262,7 @@ export function mapModelSourceToArchitecturalModelSource(
     origin: 'demo',
     fileSizeBytes: source.byteSize,
     versionLabel: `${source.scale ?? context.scale}`,
-    authorLabel: `O+A · ${context.studioBase}`,
+    authorLabel: `O+A · ${formatStudioBaseLabel(context.studioBase, context.language)}`,
     declaredUnit: source.declaredUnit ?? 'm',
     declaredScale: source.scale ?? context.scale ?? null,
     licenseNote:
@@ -286,7 +290,7 @@ export function mapDemoCatalogEntriesToViewerSources(
     origin: 'demo',
     fileSizeBytes: entry.byteSize,
     versionLabel: entry.scale,
-    authorLabel: `O+A · ${context.studioBase}`,
+    authorLabel: `O+A · ${formatStudioBaseLabel(context.studioBase, context.language)}`,
     declaredUnit: entry.declaredUnit ?? 'm',
     declaredScale: entry.scale,
     licenseNote: entry.fictiveNotice,
