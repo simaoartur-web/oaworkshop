@@ -177,7 +177,7 @@ const pt: EditorialControlDictionary = {
     activeRolePrefix: 'Papel demo activo',
     filters: {
       searchLabel: 'Pesquisar projectos na fila',
-      searchPlaceholder: 'Código, título, disciplina ou nota editorial…',
+      searchPlaceholder: 'Código, título ou nota…',
       statusLabel: 'Estado editorial',
       departmentLabel: 'Departamento',
       projectLabel: 'Projecto',
@@ -223,7 +223,7 @@ const pt: EditorialControlDictionary = {
     filters: {
       domainAria: 'Filtrar actividade por domínio',
       searchLabel: 'Pesquisar actividade',
-      searchPlaceholder: 'Código, título, autor ou resumo…',
+      searchPlaceholder: 'Código, título ou autor…',
       departmentLabel: 'Departamento',
       memberLabel: 'Colaborador',
       projectLabel: 'Projecto',
@@ -243,7 +243,7 @@ const pt: EditorialControlDictionary = {
     subtitle:
       'Indicadores 100% derivados dos repositórios locais do O+A Workspace — zero métricas inventadas, departamentos vazios apresentados honestamente a 0.',
     honestBanner:
-      'Síntese demonstrativa local (mode: local-demo). A exportação JSON e a impressão utilizam apenas os dados guardados neste navegador.',
+      'Síntese demonstrativa local. A exportação JSON e a impressão utilizam apenas os dados guardados neste navegador.',
     exportJsonCta: 'Exportar JSON (demo)',
     printCta: 'Imprimir síntese',
     exportAnnouncement: 'Síntese JSON demonstrativa exportada localmente.',
@@ -334,7 +334,7 @@ const en: EditorialControlDictionary = {
     activeRolePrefix: 'Active demo role',
     filters: {
       searchLabel: 'Search queued projects',
-      searchPlaceholder: 'Code, title, discipline, or editorial note…',
+      searchPlaceholder: 'Code, title or note…',
       statusLabel: 'Editorial status',
       departmentLabel: 'Department',
       projectLabel: 'Project',
@@ -380,7 +380,7 @@ const en: EditorialControlDictionary = {
     filters: {
       domainAria: 'Filter activity by domain',
       searchLabel: 'Search activity',
-      searchPlaceholder: 'Code, title, actor, or summary…',
+      searchPlaceholder: 'Code, title or actor…',
       departmentLabel: 'Department',
       memberLabel: 'Collaborator',
       projectLabel: 'Project',
@@ -400,7 +400,7 @@ const en: EditorialControlDictionary = {
     subtitle:
       'Indicators 100% derived from local O+A Workspace repositories — zero invented metrics, empty departments honestly reported as 0.',
     honestBanner:
-      'Local demonstrative summary (mode: local-demo). JSON export and printing use only data stored in this browser.',
+      'Local demonstrative summary. JSON export and printing use only data stored in this browser.',
     exportJsonCta: 'Export JSON (demo)',
     printCta: 'Print summary',
     exportAnnouncement: 'Demonstrative JSON report exported locally.',
