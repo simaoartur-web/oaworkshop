@@ -24,6 +24,11 @@ export interface ModelEngineDictionary {
     switchDemoStudyLabel: string;
     inspectEmptyStateCta: string;
     restoreDemoStudyCta: string;
+    immersiveModeCta: string;
+    exitImmersiveModeCta: string;
+    filesAndNotesLabel: string;
+    showFilesAndNotes: string;
+    hideFilesAndNotes: string;
   };
   categories: {
     sectionTitle: string;
@@ -113,6 +118,11 @@ export const MODEL_ENGINE_I18N: Record<AppLanguage, ModelEngineDictionary> = {
       switchDemoStudyLabel: 'Estudo demonstrativo activo',
       inspectEmptyStateCta: 'Suspender estudo demo (ver estado sem modelo)',
       restoreDemoStudyCta: 'Reactivar estudo demonstrativo do projecto',
+      immersiveModeCta: 'Modo Imersivo',
+      exitImmersiveModeCta: 'Sair do Modo Imersivo',
+      filesAndNotesLabel: 'Ficheiros & Notas',
+      showFilesAndNotes: 'Expandir ficheiros e notas',
+      hideFilesAndNotes: 'Recolher ficheiros e notas',
     },
     categories: {
       sectionTitle: 'Distinção Canónica de Ficheiros e Modelos 3D',
@@ -212,6 +222,11 @@ export const MODEL_ENGINE_I18N: Record<AppLanguage, ModelEngineDictionary> = {
       switchDemoStudyLabel: 'Active demonstrative study',
       inspectEmptyStateCta: 'Suspend demo study (preview empty state)',
       restoreDemoStudyCta: 'Restore project demonstrative study',
+      immersiveModeCta: 'Immersive Mode',
+      exitImmersiveModeCta: 'Exit Immersive Mode',
+      filesAndNotesLabel: 'Files & Notes',
+      showFilesAndNotes: 'Expand files and notes',
+      hideFilesAndNotes: 'Collapse files and notes',
     },
     categories: {
       sectionTitle: 'Canonical Distinction of Files & 3D Models',
