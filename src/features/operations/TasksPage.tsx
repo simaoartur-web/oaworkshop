@@ -690,7 +690,7 @@ export function TasksPage() {
                     <button
                       type="button"
                       onClick={() => handleTransitionStatus(task.id, 'completed')}
-                      className="min-h-[44px] px-3 py-2 bg-[#A65D4A] hover:bg-[#B86B57] text-xs font-medium uppercase tracking-[0.14em] text-white cursor-pointer"
+                      className="min-h-[44px] px-3 py-2 border border-[#A65D4A]/70 bg-[#1B1311] hover:bg-[#A65D4A] text-xs font-medium uppercase tracking-[0.14em] text-white transition-colors cursor-pointer"
                     >
                       {dict.tasks.actions.complete}
                     </button>

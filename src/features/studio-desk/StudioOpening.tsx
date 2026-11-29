@@ -102,7 +102,7 @@ export function StudioOpening({
       </div>
 
       {/* Compact Identity & Editorial Context Row */}
-      <div className="px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#BDBDBD]">
             <span className="text-white font-semibold">{currentUser.code}</span>
@@ -110,10 +110,15 @@ export function StudioOpening({
               /
             </span>
             <span>{deskDict.roles[currentUser.role]}</span>
-            <span aria-hidden="true" className="text-white/25">
-              ·
-            </span>
-            <span>{pickLocalized(department.name, language)}</span>
+            {deskDict.roles[currentUser.role].trim().toLowerCase() !==
+              pickLocalized(department.name, language).trim().toLowerCase() && (
+              <>
+                <span aria-hidden="true" className="text-white/25">
+                  ·
+                </span>
+                <span>{pickLocalized(department.name, language)}</span>
+              </>
+            )}
             <span aria-hidden="true" className="text-white/25">
               ·
             </span>
@@ -125,7 +130,7 @@ export function StudioOpening({
 
           <h1
             id="studio-opening-heading"
-            className="mt-1.5 text-2xl sm:text-[1.75rem] lg:text-[2rem] font-light tracking-tight leading-[1.15] text-white"
+            className="mt-1 text-2xl sm:text-[1.75rem] lg:text-[1.9rem] font-light tracking-tight leading-[1.15] text-white"
           >
             {greeting},{' '}
             <span className="font-normal text-white">{currentUser.name}</span>
@@ -146,7 +151,7 @@ export function StudioOpening({
       {/* Work-Oriented Entry Briefing Strip: Top Priority, My Active Work, Attention Project */}
       <div className="grid grid-cols-1 md:grid-cols-3 oa-hairline-t divide-y md:divide-y-0 md:divide-x divide-white/10 bg-[#0A0A0A]">
         {/* Cell 1: Next Actionable Priority */}
-        <div className="px-4 sm:px-5 py-3 flex flex-col items-start justify-between gap-2.5 xl:flex-row xl:items-center min-w-0">
+        <div className="px-4 sm:px-5 py-2.5 flex flex-col items-start justify-between gap-2 xl:flex-row xl:items-center min-w-0">
           <div className="w-full min-w-0 flex-1">
             <p className="text-[11px] uppercase tracking-[0.14em] text-[#BDBDBD] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <span>{deskDict.opening.briefingNextLabel}</span>
@@ -158,10 +163,10 @@ export function StudioOpening({
             </p>
             {topPriorityTask ? (
               <>
-                <p className="mt-1 text-xs sm:text-[13px] font-medium text-white truncate">
+                <p className="mt-1 text-xs sm:text-[13px] font-medium text-white leading-snug line-clamp-2">
                   {pickLocalized(topPriorityTask.title, language)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#9E9E9E] tabular-nums truncate">
+                <p className="mt-0.5 text-[11px] text-[#9E9E9E] tabular-nums">
                   {topPriorityTask.assigneeLabel} ·{' '}
                   {pickLocalized(topPriorityTask.dueLabel, language)}
                 </p>
@@ -223,10 +228,10 @@ export function StudioOpening({
             </p>
             {attentionProject ? (
               <>
-                <p className="mt-1 text-xs sm:text-[13px] font-medium text-white truncate">
+                <p className="mt-1 text-xs sm:text-[13px] font-medium text-white leading-snug line-clamp-2">
                   {pickLocalized(attentionProject.title, language)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#9E9E9E] tabular-nums truncate">
+                <p className="mt-0.5 text-[11px] text-[#9E9E9E] tabular-nums">
                   {
                     deskDict.overview.reviewStateLabels[
                       attentionProject.reviewState

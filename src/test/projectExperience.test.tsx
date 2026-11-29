@@ -197,13 +197,13 @@ describe('O+A Workspace — Phase 03B Architectural Project Experience', () => {
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole('button', { name: /Ver nota sobre vista 3D/i }),
+      screen.getByRole('button', { name: /Abrir Vista 3D/i }),
     );
     expect(onOpen3DPlaceholderNote).toHaveBeenCalledWith(
       STUDIO_DESK_PROJECTS[0],
     );
     expect(
-      screen.getByText(/A abertura interactiva de modelos 3D/i),
+      screen.getByText(/Os modelos Web 3D \(\.glb \/ \.gltf\) abrem directamente/i),
     ).toBeInTheDocument();
 
     // Open metadata entry form and test field validation + submit

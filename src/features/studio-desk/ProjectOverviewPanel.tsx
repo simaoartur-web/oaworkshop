@@ -222,7 +222,7 @@ export function ProjectOverviewPanel({
             </button>
           </div>
         ) : presentationMode === 'editorial' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {projects.map((project) => {
               const progressPct = Math.round(
                 (project.milestonesCompleted / project.milestonesTotal) * 100,

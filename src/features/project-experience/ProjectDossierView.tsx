@@ -552,14 +552,16 @@ function ProjectDossierViewInner({
             <span>{dict.common.viewRevision}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleJumpToDocumentation}
-            className="min-h-[44px] px-3.5 py-2 border border-[#A65D4A] bg-[#A65D4A]/18 hover:bg-[#A65D4A]/32 text-[11px] font-medium uppercase tracking-[0.14em] text-white inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus size={14} strokeWidth={1.6} aria-hidden="true" />
-            <span>{dict.common.addInfo}</span>
-          </button>
+          {activeSection !== 'documentation' && (
+            <button
+              type="button"
+              onClick={handleJumpToDocumentation}
+              className="min-h-[44px] px-3.5 py-2 border border-[#A65D4A] bg-[#A65D4A]/18 hover:bg-[#A65D4A]/32 text-[11px] font-medium uppercase tracking-[0.14em] text-white inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus size={14} strokeWidth={1.6} aria-hidden="true" />
+              <span>{dict.common.addInfo}</span>
+            </button>
+          )}
 
           {onOpenInStudioDesk && (
             <button
@@ -575,10 +577,11 @@ function ProjectDossierViewInner({
             <button
               type="button"
               onClick={onOpenPhase04Model}
+              aria-label={dict.dossier.identity.openModelRouteCta}
               className="min-h-[44px] px-3 py-2 border border-white/16 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-medium uppercase tracking-[0.12em] text-[#E0E0E0] hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Box size={13} strokeWidth={1.6} aria-hidden="true" />
-              <span>{dict.dossier.identity.openModelRouteCta}</span>
+              <span>{language === 'pt' ? 'Vista 3D' : '3D View'}</span>
             </button>
           )}
         </div>

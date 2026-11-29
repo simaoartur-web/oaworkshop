@@ -194,7 +194,7 @@ const PT_DICTIONARY = {
       title: 'Ficheiros e revisões documentais',
       honestBannerTitle: 'Registo visual de referências — sem envio de ficheiros reais',
       honestBannerBody:
-        'Esta lista apresenta referências e versões documentais de trabalho. Ficheiros nativos SketchUp (.skp) permanecem ficheiros de origem e não abrem directamente no navegador; modelos Web 3D (.glb e .gltf) ficam reservados para visualização na próxima etapa do espaço de trabalho.',
+        'Esta lista apresenta referências e versões documentais de trabalho. Ficheiros nativos SketchUp (.skp) permanecem ficheiros de origem e não abrem directamente no navegador; modelos Web 3D (.glb e .gltf) abrem directamente na Vista 3D interactiva deste projecto.',
       addMetadataCta: 'Adicionar informação',
       closeFormCta: 'Fechar registo',
       formTitle: 'Registar referência de ficheiro neste navegador',
@@ -213,10 +213,10 @@ const PT_DICTIONARY = {
       skpNotice:
         'Formato de origem SketchUp (.skp): guardado no arquivo de trabalho; não pode ser aberto directamente no navegador.',
       glbNotice:
-        'Modelo Web 3D (.glb / .gltf): preparado e reservado para o visualizador 3D interactivo da próxima etapa.',
-      preview3DButton: 'Ver nota sobre vista 3D',
+        'Modelo Web 3D (.glb / .gltf): disponível para exploração interactiva na Vista 3D deste dossier.',
+      preview3DButton: 'Abrir Vista 3D',
       preview3DFeedback:
-        'A abertura interactiva de modelos 3D (.glb/.gltf) entra apenas na próxima etapa de desenvolvimento; nenhuma cena simulada é exibida agora.',
+        'Os modelos Web 3D (.glb / .gltf) abrem directamente na Vista 3D interactiva deste projecto.',
       colFile: 'Ficheiro e relação com o projecto',
       colFormat: 'Tipo',
       colVersion: 'Versão',
@@ -556,7 +556,7 @@ const EN_DICTIONARY: ProjectExperienceDictionary = {
       title: 'Files and document revisions',
       honestBannerTitle: 'Visual document log — no live file uploads',
       honestBannerBody:
-        'This list tracks working file references and versions. Native SketchUp files (.skp) remain source files and cannot open directly in the browser; Web 3D models (.glb and .gltf) are reserved for interactive viewing in the next workspace stage.',
+        'This list tracks working file references and versions. Native SketchUp files (.skp) remain source files and cannot open directly in the browser; Web 3D models (.glb and .gltf) open directly in this project’s interactive 3D View.',
       addMetadataCta: 'Add information',
       closeFormCta: 'Close entry form',
       formTitle: 'Log file reference in this browser',
@@ -575,10 +575,10 @@ const EN_DICTIONARY: ProjectExperienceDictionary = {
       skpNotice:
         'SketchUp source format (.skp): stored in the studio source archive and cannot open directly inside a browser.',
       glbNotice:
-        'Web 3D model (.glb / .gltf): prepared and reserved for the interactive 3D viewer in the upcoming stage.',
-      preview3DButton: 'Read 3D viewer note',
+        'Web 3D model (.glb / .gltf): ready for interactive inspection in this dossier’s 3D View.',
+      preview3DButton: 'Open 3D View',
       preview3DFeedback:
-        'Interactive 3D model inspection (.glb/.gltf) arrives in the next workspace stage; no fake renderer is shown here.',
+        'Web 3D models (.glb / .gltf) open directly in this project’s interactive 3D View.',
       colFile: 'File and relation to project',
       colFormat: 'Format',
       colVersion: 'Version',
