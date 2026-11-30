@@ -985,7 +985,7 @@ function AuthenticatedStudioDesk({
   return (
     <div
       data-active-role={activeRole}
-      className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-10 py-5 sm:py-6 space-y-5 text-white"
+      className="w-full max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-10 py-4 space-y-4 text-white"
     >
       {/* Screen-reader & keyboard live feedback region */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -1105,13 +1105,11 @@ function AuthenticatedStudioDesk({
         onInspectProject={handleOpenProjectDossier}
       />
 
-      {/* F. Quick Actions (Clear Hierarchy: Daily Flow vs Secondary Preferences) */}
+      {/* F. Compact Quick Actions Bar */}
       <QuickActionsBar
         deskDict={deskDict}
         scope={scope}
         onScopeChange={handleScopeChange}
-        presentationMode={effectivePresentationMode}
-        onPresentationModeChange={handlePresentationModeChange}
         onOpenNextPriority={handleOpenNextPriority}
         hasNextOpenPriority={Boolean(nextPriorityTask)}
         onInspectFeaturedBrief={() => {
@@ -1120,9 +1118,6 @@ function AuthenticatedStudioDesk({
           }
         }}
         hasFeaturedProject={Boolean(featuredProject)}
-        onOpenFutureNotice={(capability) => {
-          setDialogState({ type: 'future', capability });
-        }}
         roleQuickLabel={pickLocalized(roleConfig.quickFocusLabel, language)}
       />
 
@@ -1138,7 +1133,7 @@ function AuthenticatedStudioDesk({
           duration: shouldReduceMotion ? 0 : 0.3,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="space-y-5"
+        className="space-y-4"
       >
         {CANONICAL_SECTION_ORDER.map((sectionKey) => (
           <div key={sectionKey} data-desk-section={sectionKey}>

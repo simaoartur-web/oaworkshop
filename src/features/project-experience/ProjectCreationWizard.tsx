@@ -543,6 +543,14 @@ export function ProjectCreationWizard({
             <span aria-hidden="true" className="text-white/25">
               ·
             </span>
+            <span className="text-[#BDBDBD]">
+              {language === 'pt'
+                ? 'Projectos / Novo Projecto'
+                : 'Projects / New Project'}
+            </span>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
             <span className="text-white tabular-nums">
               {dict.wizard.stepCounterPrefix} {step} {dict.wizard.stepOf}{' '}
               {STEP_LIST.length}
@@ -551,12 +559,12 @@ export function ProjectCreationWizard({
 
           <h1
             id="project-wizard-heading"
-            className="text-2xl sm:text-3xl font-light tracking-tight text-white"
+            className="text-xl sm:text-2xl font-light tracking-tight text-white"
           >
             {dict.wizard.title}
           </h1>
 
-          <p className="text-sm text-[#CCCCCC] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#CCCCCC] max-w-2xl leading-relaxed">
             {dict.wizard.subtitle}
           </p>
         </div>
@@ -633,13 +641,13 @@ export function ProjectCreationWizard({
       <form
         onSubmit={handleFinalSubmit}
         noValidate
-        className="bg-[#141414] border border-white/12 p-5 sm:p-7 space-y-6"
+        className="bg-[#141414] border border-white/12 p-4 sm:p-5 space-y-4"
       >
-        <div className="pb-4 oa-hairline-b space-y-1">
-          <h2 className="text-lg font-normal text-white">
+        <div className="pb-3 oa-hairline-b space-y-0.5">
+          <h2 className="text-base sm:text-lg font-normal text-white">
             {dict.wizard.steps[step].title}
           </h2>
-          <p className="text-xs sm:text-sm text-[#BDBDBD]">
+          <p className="text-xs text-[#BDBDBD]">
             {dict.wizard.steps[step].help}
           </p>
         </div>
@@ -648,7 +656,7 @@ export function ProjectCreationWizard({
         {errorList.length > 0 && (
           <div
             role="alert"
-            className="border border-[#E58573]/75 bg-[#231210] p-4 space-y-1.5 text-xs sm:text-sm"
+            className="border border-[#E58573]/75 bg-[#231210] p-3.5 space-y-1 text-xs sm:text-sm"
           >
             <p className="font-medium text-[#F5F5F5]">
               {dict.wizard.errors.heading}
@@ -663,8 +671,8 @@ export function ProjectCreationWizard({
 
         {/* STEP 1 — IDENTITY */}
         {step === 1 && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="space-y-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="wiz-title-pt"

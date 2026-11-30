@@ -667,11 +667,17 @@ describe('Phase 03A · Canonical Project Library Domain & Engine', () => {
           name: new RegExp(`Os meus projectos \\(${expectedMine}\\)`, 'i'),
         }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole('button', {
-          name: new RegExp(`Por função \\(${expectedRoleOnly}\\)`, 'i'),
-        }),
-      ).toBeInTheDocument();
+      if (expectedRoleOnly > 0) {
+        expect(
+          screen.getByRole('button', {
+            name: new RegExp(`Por função \\(${expectedRoleOnly}\\)`, 'i'),
+          }),
+        ).toBeInTheDocument();
+      } else {
+        expect(
+          screen.queryByRole('button', { name: /Por função \(0\)/i }),
+        ).not.toBeInTheDocument();
+      }
 
       view.unmount();
     }

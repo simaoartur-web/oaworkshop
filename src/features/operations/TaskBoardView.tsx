@@ -150,7 +150,7 @@ export function TaskBoardView({
                           <button
                             type="button"
                             onClick={() => onTransitionStatus(task.id, 'completed')}
-                            className="min-h-[40px] px-2.5 py-1.5 border border-[#A65D4A] bg-[#A65D4A] hover:bg-[#B86B57] text-[11px] font-medium uppercase tracking-[0.12em] text-white transition-colors cursor-pointer"
+                            className="min-h-[40px] px-2.5 py-1.5 border border-[#A65D4A]/70 bg-[#1B1311] hover:bg-[#A65D4A] text-[11px] font-medium uppercase tracking-[0.12em] text-white transition-colors cursor-pointer"
                           >
                             {dict.tasks.actions.moveCompleted}
                           </button>

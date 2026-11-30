@@ -74,6 +74,24 @@ export function CalendarPage() {
     document.title = dict.calendar.pageTitle;
   }, [dict.calendar.pageTitle]);
 
+  const kindCounts = useMemo(() => {
+    const baseFiltered = filterCalendarEvents(calendarEvents, {
+      kinds: ALL_KINDS,
+      departmentId: departmentFilter,
+      projectId: projectFilter,
+      studioBase: studioBaseFilter,
+    });
+    const counts: Record<CalendarEventKind, number> = {
+      project_milestone: 0,
+      task_deadline: 0,
+      studio_review: 0,
+    };
+    for (const ev of baseFiltered) {
+      counts[ev.kind] += 1;
+    }
+    return counts;
+  }, [calendarEvents, departmentFilter, projectFilter, studioBaseFilter]);
+
   const filteredEvents = useMemo(
     () =>
       filterCalendarEvents(calendarEvents, {
@@ -298,13 +316,16 @@ export function CalendarPage() {
                   type="button"
                   onClick={() => handleToggleKind(kind)}
                   aria-pressed={pressed}
-                  className={`min-h-[44px] px-3 py-2 text-xs font-medium uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-3 py-2 text-xs font-medium uppercase tracking-[0.14em] border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     pressed
-                      ? 'border-[#A65D4A] bg-[#A65D4A] text-white'
+                      ? 'border-[#A65D4A]/80 bg-[#A65D4A]/18 text-white'
                       : 'border-white/14 bg-[#101010] text-[#BDBDBD] hover:text-white'
                   }`}
                 >
-                  {dict.calendar.kindLabels[kind]}
+                  <span>{dict.calendar.kindLabels[kind]}</span>
+                  <span className="font-mono text-[11px] text-[#CE826D] tabular-nums">
+                    ({kindCounts[kind]})
+                  </span>
                 </button>
               );
             })}
@@ -449,7 +470,7 @@ export function CalendarPage() {
                     aria-pressed={isSelected}
                     aria-label={`${formatEditorialDate(cell.dateIso, language)} (${dict.calendar.detailPanel.eventsCountLabel(cellEvents.length)})`}
                     data-testid={`calendar-cell-${cell.dateIso}`}
-                    className={`min-h-[58px] sm:min-h-[78px] p-1.5 sm:p-2 border-r border-b border-white/8 text-left flex flex-col justify-between transition-colors cursor-pointer ${
+                    className={`min-h-[52px] sm:min-h-[66px] p-1.5 border-r border-b border-white/8 text-left flex flex-col justify-between transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#1D1513] ring-1 ring-inset ring-[#A65D4A]'
                         : cell.inCurrentMonth
@@ -481,6 +502,18 @@ export function CalendarPage() {
                         <span className="hidden sm:block text-[10px] text-[#CE826D] truncate">
                           {pickLocalized(cellEvents[0].title, language)}
                         </span>
+                        {cellEvents.length > 1 && (
+                          <span className="hidden sm:block text-[10px] font-mono text-[#BDBDBD] tabular-nums">
+                            +{cellEvents.length - 1}{' '}
+                            {language === 'pt'
+                              ? cellEvents.length - 1 === 1
+                                ? 'evento'
+                                : 'eventos'
+                              : cellEvents.length - 1 === 1
+                                ? 'event'
+                                : 'events'}
+                          </span>
+                        )}
                         <div className="flex sm:hidden items-center gap-1">
                           {cellEvents.slice(0, 3).map((ev) => (
                             <span
@@ -581,7 +614,7 @@ export function CalendarPage() {
                     )}
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                   {eventsByDate[dateIso].map(renderEventCard)}
                 </div>
               </div>

@@ -189,5 +189,11 @@ export interface ArchitecturalModelViewerProps {
   onBackToDossier?: () => void;
   /** Callback to navigate back to the projects catalog (`/workspace/projects`). */
   onBackToProjects?: () => void;
+  /** Controlled immersive stage mode (hides auxiliary chrome & maximizes canvas). */
+  immersive?: boolean;
+  /** Callback invoked when the user toggles immersive stage mode or presses Escape. */
+  onToggleImmersive?: () => void;
+  /** When hosted inside `ModelEngineStageSlot`, suppresses duplicate inner project/return header chrome. */
+  embeddedInEngine?: boolean;
   className?: string;
 }

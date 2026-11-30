@@ -474,29 +474,27 @@ describe('O+A Workspace — Phase 02.1B StudioDeskPage Suite', () => {
     expect(screen.getByTestId('test-location-search').textContent).toBe('');
   });
 
-  it('filters projects by status and search, sorts cleanly, toggles Editorial vs Technical view, and keeps Secondary controls separate', async () => {
+  it('filters projects by status and search, sorts cleanly, toggles Editorial vs Technical view with a single control, and omits obsolete Phase 04/06 badges (R-06)', async () => {
     const user = userEvent.setup();
     renderStudioDesk('architect');
 
-    // Secondary group separates Presentation & Planned modules cleanly
-    const secondaryRegion = screen.getByRole('region', {
-      name: /Preferências da vista e módulos futuros/i,
-    });
+    // Single presentation switcher (no duplicate in QuickActionsBar) and zero obsolete Phase 04/06 planned badges
     expect(
-      within(secondaryRegion).getByRole('button', { name: /Lista Técnica/i }),
-    ).toBeInTheDocument();
+      screen.getAllByRole('button', { name: /Lista Técnica/i }),
+    ).toHaveLength(1);
     expect(
-      within(secondaryRegion).getByRole('button', {
-        name: /Viewer 3D \(\.glb\) · Fase 04/i,
-      }),
-    ).toBeInTheDocument();
+      screen.queryByRole('button', { name: /Viewer 3D \(\.glb\) · Fase 04/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Publicação · Fase 06/i }),
+    ).not.toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', { name: /Todos os registos/i }),
     );
 
     await user.click(
-      within(secondaryRegion).getByRole('button', { name: /Lista Técnica/i }),
+      screen.getByRole('button', { name: /Lista Técnica/i }),
     );
     expect(screen.getByRole('table')).toBeInTheDocument();
 

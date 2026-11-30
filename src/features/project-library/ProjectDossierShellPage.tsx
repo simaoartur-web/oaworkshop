@@ -234,15 +234,6 @@ export function ProjectDossierShellPage() {
                 </span>
               </div>
             </div>
-
-            <Link
-              to={`/workspace/projects/${record.identity.id}/model`}
-              data-testid="dossier-open-model-chamber-link"
-              className="min-h-[44px] px-4 py-2.5 border border-[#A65D4A] bg-[#161110] hover:bg-[#A65D4A] text-xs font-medium uppercase tracking-[0.14em] text-white inline-flex items-center justify-center gap-2 transition-colors shrink-0"
-            >
-              <Box size={14} strokeWidth={1.6} aria-hidden="true" />
-              <span>{modelDict.dossierStrip.openModelRouteCta}</span>
-            </Link>
           </div>
         </aside>
       )}

@@ -3,6 +3,8 @@ import {
   Box,
   FolderOpen,
   Layers,
+  PanelRightClose,
+  PanelRightOpen,
   Trash2,
 } from 'lucide-react';
 import {
@@ -17,6 +19,7 @@ import {
   type ChangeEvent,
 } from 'react';
 import type * as THREE from 'three';
+import { formatStudioBaseLabel } from '../../utils/editorialFormatting';
 import type {
   ArchitecturalModelSource,
   ArchitecturalModelViewerProps,
@@ -100,11 +103,55 @@ export function ArchitecturalModelViewer({
   onSceneDisposed,
   onBackToDossier,
   onBackToProjects,
+  immersive: controlledImmersive,
+  onToggleImmersive,
+  embeddedInEngine = false,
   className = '',
 }: ArchitecturalModelViewerProps) {
   const dict = getModelViewerDictionary(language);
   const fileInputId = useId();
+  const inspectorPanelId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [internalImmersive, setInternalImmersive] = useState(false);
+  const isImmersive =
+    controlledImmersive !== undefined ? controlledImmersive : internalImmersive;
+  const handleToggleImmersive = useCallback(() => {
+    if (onToggleImmersive) {
+      onToggleImmersive();
+    } else {
+      setInternalImmersive((prev) => !prev);
+    }
+  }, [onToggleImmersive]);
+
+  const [inspectorOpen, setInspectorOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  );
+
+  // Exit immersive mode on Escape key for clean keyboard accessibility
+  useEffect(() => {
+    if (!isImmersive || typeof window === 'undefined') {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handleToggleImmersive();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isImmersive, handleToggleImmersive]);
+
+  // Keep R3F ResizeObserver in sync when inspector column collapses/expands
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [inspectorOpen, isImmersive]);
 
   const resolvedAvailableModels = useMemo<readonly ArchitecturalModelSource[]>(() => {
     if (availableModels !== undefined) {
@@ -739,12 +786,56 @@ export function ArchitecturalModelViewer({
     hasMountedStage &&
     (status === 'loaded' || status === 'loading' || isContextLost);
 
+  const showInspectorColumn = !isImmersive && inspectorOpen;
+
+  const controlsElement = (
+    <ModelViewerControls
+      language={language}
+      activePreset={stageSettings.cameraPreset}
+      showGrid={stageSettings.showGrid}
+      showAxes={stageSettings.showAxes}
+      wireframe={stageSettings.wireframe}
+      disabled={controlsDisabled}
+      floating={keepStageMounted}
+      immersive={isImmersive}
+      onToggleImmersive={handleToggleImmersive}
+      onSelectPreset={handleSelectCameraPreset}
+      onRecenter={handleRecenterModel}
+      onResetInitialView={handleResetInitialView}
+      onZoomIn={handleZoomIn}
+      onZoomOut={handleZoomOut}
+      onToggleGrid={() =>
+        setStageSettings((prev) => ({
+          ...prev,
+          showGrid: !prev.showGrid,
+        }))
+      }
+      onToggleAxes={() =>
+        setStageSettings((prev) => ({
+          ...prev,
+          showAxes: !prev.showAxes,
+        }))
+      }
+      onToggleWireframe={() =>
+        setStageSettings((prev) => ({
+          ...prev,
+          wireframe: !prev.wireframe,
+        }))
+      }
+    />
+  );
+
   return (
     <section
       aria-label={dict.header.eyebrow}
       data-testid="architectural-model-viewer"
       data-viewer-status={status}
-      className={`w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 bg-[#050505] text-white space-y-3.5 overflow-x-hidden ${className}`}
+      data-immersive={String(isImmersive)}
+      className={`w-full bg-[#050505] text-white overflow-x-hidden ${
+        embeddedInEngine
+          ? 'space-y-3'
+          : 'max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-5 space-y-3.5'
+      } ${className}`}
     >
       {/* Hidden accessible file input for local .glb / .gltf inspection */}
       <input
@@ -760,163 +851,241 @@ export function ArchitecturalModelViewer({
         aria-label={dict.panel.selectLocalFileCta}
       />
 
-      {/* Contextual Project & Model Desk Header */}
-      <header className="bg-[#111111] border border-white/10 p-3.5 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            {onBackToDossier && (
+      {/* Contextual Project & Model Desk Header (hidden in immersive mode; compact utility strip when embedded in ModelEngine) */}
+      {!isImmersive &&
+        (embeddedInEngine ? (
+          <div className="bg-[#111111] border border-white/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            {/* Model Source Switcher & Local File Trigger */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {resolvedAvailableModels.map((item) => {
+                const isSelected = activeSource?.id === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectBuiltInModel(item)}
+                    className={`min-h-[44px] px-3 py-1.5 text-xs font-medium uppercase tracking-[0.12em] border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#A65D4A] border-[#A65D4A] text-white'
+                        : 'bg-[#181818] border-white/15 text-[#E0E0E0] hover:border-[#A65D4A]'
+                    }`}
+                  >
+                    <Box size={14} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{item.code}</span>
+                  </button>
+                );
+              })}
+
               <button
                 type="button"
-                onClick={onBackToDossier}
-                className="min-h-[44px] px-3.5 py-2 bg-[#181818] hover:border-[#A65D4A] border border-white/15 text-xs font-medium uppercase tracking-[0.14em] text-white inline-flex items-center gap-2 transition-colors cursor-pointer"
+                onClick={handleTriggerLocalFilePicker}
+                className="min-h-[44px] px-3 py-1.5 bg-[#181818] hover:border-[#A65D4A] border border-white/20 text-xs font-medium uppercase tracking-[0.12em] text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" />
-                <span>{dict.header.backToDossier}</span>
+                <FolderOpen size={14} strokeWidth={1.6} aria-hidden="true" />
+                <span>{dict.header.uploadLocalButton}</span>
               </button>
-            )}
-            {onBackToProjects && (
-              <button
-                type="button"
-                onClick={onBackToProjects}
-                className="min-h-[44px] px-3.5 py-2 bg-[#141414] hover:border-white/35 border border-white/12 text-xs font-medium uppercase tracking-[0.14em] text-[#BDBDBD] inline-flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <span>{dict.header.backToProjects}</span>
-              </button>
-            )}
-            <span className="text-[11px] font-mono uppercase tracking-[0.20em] text-[#CE826D] px-1">
-              {dict.header.eyebrow}
-            </span>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {activeSource && (
-              <span
-                data-testid="header-model-origin-badge"
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.14em] border ${
-                  activeSource.origin === 'local_temporary'
-                    ? 'border-[#CE826D] bg-[#221612] text-[#CE826D]'
-                    : 'border-white/15 bg-[#181818] text-[#E0E0E0]'
-                }`}
-              >
-                {activeSource.origin === 'local_temporary'
-                  ? dict.header.localBadge
-                  : activeSource.isDemoModel
-                    ? dict.header.demoBadge
-                    : dict.header.referenceBadge}
-              </span>
-            )}
-            {project.publicationStatusLabel && (
-              <span className="px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.14em] border border-white/12 bg-[#181818] text-[#BDBDBD]">
-                {project.publicationStatusLabel[language]}
-              </span>
-            )}
-          </div>
-        </div>
+              {activeSource && (
+                <button
+                  type="button"
+                  onClick={handleClearModel}
+                  className="min-h-[44px] px-3 py-1.5 bg-[#141414] hover:border-white/35 border border-white/12 text-xs font-medium uppercase tracking-[0.12em] text-[#BDBDBD] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Trash2 size={14} strokeWidth={1.6} aria-hidden="true" />
+                  <span>{dict.header.clearModelButton}</span>
+                </button>
+              )}
+            </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-1.5 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#9E9E9E]">
-              <span className="text-white font-semibold">{project.code}</span>
-              {project.studioBase && <span>· {project.studioBase}</span>}
-              {project.discipline && (
-                <span className="text-[#CE826D]">
-                  · {project.discipline[language]}
+            <div className="flex flex-wrap items-center gap-2">
+              {activeSource && (
+                <span
+                  data-testid="header-model-origin-badge"
+                  className={`hidden sm:inline-flex px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.14em] border ${
+                    activeSource.origin === 'local_temporary'
+                      ? 'border-[#CE826D] bg-[#221612] text-[#CE826D]'
+                      : 'border-white/15 bg-[#181818] text-[#E0E0E0]'
+                  }`}
+                >
+                  {activeSource.origin === 'local_temporary'
+                    ? dict.header.localBadge
+                    : activeSource.isDemoModel
+                      ? dict.header.demoBadge
+                      : dict.header.referenceBadge}
                 </span>
               )}
-              {project.phase && <span>· {project.phase[language]}</span>}
-            </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-light text-white tracking-tight">
-              {activeSource
-                ? activeSource.title[language]
-                : project.title[language]}
-            </h1>
-            <p className="text-xs sm:text-sm text-[#BDBDBD] leading-relaxed">
-              {activeSource
-                ? activeSource.subtitle[language]
-                : project.subtitle?.[language]}
-            </p>
-          </div>
 
-          {/* Model Source Switcher & Local File Trigger */}
-          <div className="flex flex-wrap items-center gap-2">
-            {resolvedAvailableModels.map((item) => {
-              const isSelected = activeSource?.id === item.id;
-              return (
+              <button
+                type="button"
+                aria-expanded={inspectorOpen}
+                aria-controls={inspectorPanelId}
+                data-testid="model-viewer-inspector-toggle"
+                onClick={() => setInspectorOpen((prev) => !prev)}
+                className={`min-h-[44px] px-3 py-1.5 text-xs font-medium uppercase tracking-[0.12em] border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  inspectorOpen
+                    ? 'bg-[#222222] border-[#A65D4A] text-white'
+                    : 'bg-[#181818] border-white/15 text-[#E0E0E0] hover:border-[#A65D4A]'
+                }`}
+              >
+                {inspectorOpen ? (
+                  <PanelRightClose size={14} strokeWidth={1.6} aria-hidden="true" />
+                ) : (
+                  <PanelRightOpen size={14} strokeWidth={1.6} aria-hidden="true" />
+                )}
+                <span>{dict.controls.toggleInspector}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <header className="bg-[#111111] border border-white/10 p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                {onBackToDossier && (
+                  <button
+                    type="button"
+                    onClick={onBackToDossier}
+                    className="min-h-[44px] px-3.5 py-2 bg-[#181818] hover:border-[#A65D4A] border border-white/15 text-xs font-medium uppercase tracking-[0.14em] text-white inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft size={14} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{dict.header.backToDossier}</span>
+                  </button>
+                )}
+                {onBackToProjects && (
+                  <button
+                    type="button"
+                    onClick={onBackToProjects}
+                    className="min-h-[44px] px-3.5 py-2 bg-[#141414] hover:border-white/35 border border-white/12 text-xs font-medium uppercase tracking-[0.14em] text-[#BDBDBD] inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span>{dict.header.backToProjects}</span>
+                  </button>
+                )}
+                <span className="text-[11px] font-mono uppercase tracking-[0.20em] text-[#CE826D] px-1">
+                  {dict.header.eyebrow}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {activeSource && (
+                  <span
+                    data-testid="header-model-origin-badge"
+                    className={`px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.14em] border ${
+                      activeSource.origin === 'local_temporary'
+                        ? 'border-[#CE826D] bg-[#221612] text-[#CE826D]'
+                        : 'border-white/15 bg-[#181818] text-[#E0E0E0]'
+                    }`}
+                  >
+                    {activeSource.origin === 'local_temporary'
+                      ? dict.header.localBadge
+                      : activeSource.isDemoModel
+                        ? dict.header.demoBadge
+                        : dict.header.referenceBadge}
+                  </span>
+                )}
+                {project.publicationStatusLabel && (
+                  <span className="px-2.5 py-1 text-[11px] font-mono uppercase tracking-[0.14em] border border-white/12 bg-[#181818] text-[#BDBDBD]">
+                    {project.publicationStatusLabel[language]}
+                  </span>
+                )}
                 <button
-                  key={item.id}
                   type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => handleSelectBuiltInModel(item)}
-                  className={`min-h-[44px] px-3 py-2 text-xs font-medium uppercase tracking-[0.12em] border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#A65D4A] border-[#A65D4A] text-white'
+                  aria-expanded={inspectorOpen}
+                  aria-controls={inspectorPanelId}
+                  data-testid="model-viewer-inspector-toggle"
+                  onClick={() => setInspectorOpen((prev) => !prev)}
+                  className={`min-h-[44px] px-3 py-1.5 text-xs font-medium uppercase tracking-[0.12em] border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    inspectorOpen
+                      ? 'bg-[#222222] border-[#A65D4A] text-white'
                       : 'bg-[#181818] border-white/15 text-[#E0E0E0] hover:border-[#A65D4A]'
                   }`}
                 >
-                  <Box size={14} strokeWidth={1.6} aria-hidden="true" />
-                  <span>{item.code}</span>
+                  {inspectorOpen ? (
+                    <PanelRightClose size={14} strokeWidth={1.6} aria-hidden="true" />
+                  ) : (
+                    <PanelRightOpen size={14} strokeWidth={1.6} aria-hidden="true" />
+                  )}
+                  <span>{dict.controls.toggleInspector}</span>
                 </button>
-              );
-            })}
+              </div>
+            </div>
 
-            <button
-              type="button"
-              onClick={handleTriggerLocalFilePicker}
-              className="min-h-[44px] px-3.5 py-2 bg-[#181818] hover:border-[#A65D4A] border border-white/20 text-xs font-medium uppercase tracking-[0.12em] text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <FolderOpen size={14} strokeWidth={1.6} aria-hidden="true" />
-              <span>{dict.header.uploadLocalButton}</span>
-            </button>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="space-y-1.5 max-w-3xl">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#9E9E9E]">
+                  <span className="text-white font-semibold">{project.code}</span>
+                  {project.studioBase && (
+                    <span>· {formatStudioBaseLabel(project.studioBase, language)}</span>
+                  )}
+                  {project.discipline && (
+                    <span className="text-[#CE826D]">
+                      · {project.discipline[language]}
+                    </span>
+                  )}
+                  {project.phase && <span>· {project.phase[language]}</span>}
+                </div>
+                <h1 className="font-display text-2xl sm:text-3xl font-light text-white tracking-tight">
+                  {activeSource
+                    ? activeSource.title[language]
+                    : project.title[language]}
+                </h1>
+                <p className="text-xs sm:text-sm text-[#BDBDBD] leading-relaxed">
+                  {activeSource
+                    ? activeSource.subtitle[language]
+                    : project.subtitle?.[language]}
+                </p>
+              </div>
 
-            {activeSource && (
-              <button
-                type="button"
-                onClick={handleClearModel}
-                className="min-h-[44px] px-3 py-2 bg-[#141414] hover:border-white/35 border border-white/12 text-xs font-medium uppercase tracking-[0.12em] text-[#BDBDBD] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Trash2 size={14} strokeWidth={1.6} aria-hidden="true" />
-                <span>{dict.header.clearModelButton}</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
+              {/* Model Source Switcher & Local File Trigger */}
+              <div className="flex flex-wrap items-center gap-2">
+                {resolvedAvailableModels.map((item) => {
+                  const isSelected = activeSource?.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => handleSelectBuiltInModel(item)}
+                      className={`min-h-[44px] px-3 py-2 text-xs font-medium uppercase tracking-[0.12em] border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#A65D4A] border-[#A65D4A] text-white'
+                          : 'bg-[#181818] border-white/15 text-[#E0E0E0] hover:border-[#A65D4A]'
+                      }`}
+                    >
+                      <Box size={14} strokeWidth={1.6} aria-hidden="true" />
+                      <span>{item.code}</span>
+                    </button>
+                  );
+                })}
 
-      {/* Spatial Exploration Grid: 8-col 3D Stage & Controls + 4-col Technical Sheet */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-8 space-y-3 min-w-0">
-          <ModelViewerControls
-            language={language}
-            activePreset={stageSettings.cameraPreset}
-            showGrid={stageSettings.showGrid}
-            showAxes={stageSettings.showAxes}
-            wireframe={stageSettings.wireframe}
-            disabled={controlsDisabled}
-            onSelectPreset={handleSelectCameraPreset}
-            onRecenter={handleRecenterModel}
-            onResetInitialView={handleResetInitialView}
-            onZoomIn={handleZoomIn}
-            onZoomOut={handleZoomOut}
-            onToggleGrid={() =>
-              setStageSettings((prev) => ({
-                ...prev,
-                showGrid: !prev.showGrid,
-              }))
-            }
-            onToggleAxes={() =>
-              setStageSettings((prev) => ({
-                ...prev,
-                showAxes: !prev.showAxes,
-              }))
-            }
-            onToggleWireframe={() =>
-              setStageSettings((prev) => ({
-                ...prev,
-                wireframe: !prev.wireframe,
-              }))
-            }
-          />
+                <button
+                  type="button"
+                  onClick={handleTriggerLocalFilePicker}
+                  className="min-h-[44px] px-3.5 py-2 bg-[#181818] hover:border-[#A65D4A] border border-white/20 text-xs font-medium uppercase tracking-[0.12em] text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <FolderOpen size={14} strokeWidth={1.6} aria-hidden="true" />
+                  <span>{dict.header.uploadLocalButton}</span>
+                </button>
 
+                {activeSource && (
+                  <button
+                    type="button"
+                    onClick={handleClearModel}
+                    className="min-h-[44px] px-3 py-2 bg-[#141414] hover:border-white/35 border border-white/12 text-xs font-medium uppercase tracking-[0.12em] text-[#BDBDBD] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={14} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{dict.header.clearModelButton}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </header>
+        ))}
+
+      {/* Spatial Exploration Grid: Full-width or 8/4 split with Collapsible Technical Sheet */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div
+          className={`${showInspectorColumn ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-2.5 min-w-0`}
+        >
           {keepStageMounted && loadedSource && loadedScene && telemetry ? (
             <div className="relative">
               <div
@@ -940,6 +1109,7 @@ export function ArchitecturalModelViewer({
                     telemetry={telemetry}
                     settings={stageSettings}
                     reduceMotion={reduceMotion}
+                    immersive={isImmersive}
                     stageResetKey={stageResetKey}
                     onWebGLContextLost={handleWebGLContextLost}
                     onWebGLContextRestored={handleWebGLContextRestored}
@@ -948,10 +1118,15 @@ export function ArchitecturalModelViewer({
                 </Suspense>
               </div>
 
+              {/* Compact Floating Architectural Control Bar Anchored Over Stage */}
+              <div className="absolute bottom-2.5 left-2.5 right-2.5 z-20">
+                {controlsElement}
+              </div>
+
               {status === 'loading' && (
                 <div
                   data-testid="model-viewer-loading-overlay"
-                  className="absolute inset-0 z-20 bg-[#050505]/80 backdrop-blur-[1px]"
+                  className="absolute inset-0 z-30 bg-[#050505]/80 backdrop-blur-[1px]"
                 >
                   <ModelViewerFallback
                     status="loading"
@@ -962,7 +1137,7 @@ export function ArchitecturalModelViewer({
               )}
 
               {isContextLost && (
-                <div className="absolute inset-0 z-20">
+                <div className="absolute inset-0 z-30">
                   <ModelViewerFallback
                     status="webgl_unavailable"
                     language={language}
@@ -978,38 +1153,43 @@ export function ArchitecturalModelViewer({
               )}
             </div>
           ) : (
-            <ModelViewerFallback
-              status={status === 'loaded' ? 'loading' : status}
-              language={language}
-              errorDetail={errorDetail}
-              project={project}
-              onRestoreDemoModel={
-                canRetryCurrentOrDemo ? handleRetryRecovery : undefined
-              }
-              onTriggerLocalFilePicker={handleTriggerLocalFilePicker}
-              onBackToDossier={onBackToDossier}
-            />
+            <>
+              {controlsElement}
+              <ModelViewerFallback
+                status={status === 'loaded' ? 'loading' : status}
+                language={language}
+                errorDetail={errorDetail}
+                project={project}
+                onRestoreDemoModel={
+                  canRetryCurrentOrDemo ? handleRetryRecovery : undefined
+                }
+                onTriggerLocalFilePicker={handleTriggerLocalFilePicker}
+                onBackToDossier={onBackToDossier}
+              />
+            </>
           )}
         </div>
 
-        <div className="lg:col-span-4 min-w-0">
-          <ModelInformationPanel
-            language={language}
-            status={status}
-            source={activeSource}
-            telemetry={telemetry}
-            onTriggerLocalFilePicker={handleTriggerLocalFilePicker}
-            onRestoreDemoModel={
-              hasRestorableDemo ? handleRestoreDemoModel : undefined
-            }
-            isShowingLocalFile={activeSource?.origin === 'local_temporary'}
-          />
-        </div>
+        {showInspectorColumn && (
+          <div id={inspectorPanelId} className="lg:col-span-4 min-w-0">
+            <ModelInformationPanel
+              language={language}
+              status={status}
+              source={activeSource}
+              telemetry={telemetry}
+              onTriggerLocalFilePicker={handleTriggerLocalFilePicker}
+              onRestoreDemoModel={
+                hasRestorableDemo ? handleRestoreDemoModel : undefined
+              }
+              isShowingLocalFile={activeSource?.origin === 'local_temporary'}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Loaded Architectural Nodes Strip (when a 3D scene is mounted) */}
-      {status === 'loaded' && telemetry && telemetry.nodeNames.length > 0 && (
-        <footer className="bg-[#111111] border border-white/10 px-4 py-3 flex flex-wrap items-center gap-2 text-xs">
+      {/* Loaded Architectural Nodes Strip (hidden in immersive mode) */}
+      {!isImmersive && status === 'loaded' && telemetry && telemetry.nodeNames.length > 0 && (
+        <footer className="bg-[#111111] border border-white/10 px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#CE826D] inline-flex items-center gap-1.5 mr-1">
             <Layers size={12} strokeWidth={1.6} aria-hidden="true" />
             <span>

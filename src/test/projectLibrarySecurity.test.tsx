@@ -313,7 +313,7 @@ describe('Phase 04 Hardening · Agent A Project Library Integrity & Quotas (P1.6
 
     await user.click(await screen.findByRole('tab', { name: /4\. Documentação/i }));
     await user.click(
-      screen.getAllByRole('button', { name: /Adicionar informação/i })[1],
+      screen.getByRole('button', { name: /Adicionar informação/i }),
     );
 
     const fileInput = screen.getByLabelText(/Nome do ficheiro/i);

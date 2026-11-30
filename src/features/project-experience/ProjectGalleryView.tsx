@@ -12,6 +12,7 @@ import {
 import { useMemo, useState } from 'react';
 import { DEPARTMENTS } from '../../data/fixtures';
 import type { ProjectStatus } from '../../data/types';
+import { formatStudioBaseLabel } from '../../utils/editorialFormatting';
 import type {
   ProjectGalleryScope,
   ProjectGalleryViewMode,
@@ -54,10 +55,22 @@ export function ProjectGalleryView({
   const dict = getProjectExperienceDictionary(language);
   const [internalMode, setInternalMode] =
     useState<ProjectGalleryViewMode>(defaultViewMode);
+  const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>(
+    {},
+  );
   const [internalScope, setInternalScope] =
     useState<ProjectGalleryScope>(defaultScopeFilter);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | ProjectStatus>('all');
+
+  const normalizeTagCompare = (value: string): string =>
+    value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/&/g, ' e ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
 
   const activeMode = viewMode ?? internalMode;
   const activeScope: ProjectGalleryScope = activeUser
@@ -351,10 +364,15 @@ export function ProjectGalleryView({
                     key: 'mine',
                     label: `${dict.gallery.scopeMine} (${scopeCounts.mine})`,
                   },
-                  {
-                    key: 'role_suggested',
-                    label: `${dict.gallery.scopeRoleMatch} (${scopeCounts.role_suggested})`,
-                  },
+                  ...(scopeCounts.role_suggested > 0 ||
+                  activeScope === 'role_suggested'
+                    ? [
+                        {
+                          key: 'role_suggested' as const,
+                          label: `${dict.gallery.scopeRoleMatch} (${scopeCounts.role_suggested})`,
+                        },
+                      ]
+                    : []),
                 ] as const
               ).map((item) => {
                 const isSelected = activeScope === item.key;
@@ -470,15 +488,31 @@ export function ProjectGalleryView({
                     : 'border-white/12 hover:border-white/28'
                 }`}
               >
-                {/* Architectural Plate Photograph */}
+                {/* Architectural Plate Photograph with Drafting-Grid Fallback */}
                 <div className="relative bg-[#050505] aspect-[16/10] overflow-hidden oa-hairline-b">
-                  <img
-                    src={project.imageSrc}
-                    alt={pickText(project.imageAlt, language)}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover opacity-90"
-                  />
+                  {project.imageSrc && !failedImageIds[project.id] ? (
+                    <img
+                      src={project.imageSrc}
+                      alt={pickText(project.imageAlt, language)}
+                      loading="lazy"
+                      decoding="async"
+                      onError={() =>
+                        setFailedImageIds((prev) =>
+                          prev[project.id] ? prev : { ...prev, [project.id]: true },
+                        )
+                      }
+                      className="w-full h-full object-cover opacity-90"
+                    />
+                  ) : (
+                    <div className="w-full h-full oa-drafting-grid bg-[#0B0B0B] flex flex-col items-center justify-center p-4 text-center">
+                      <span className="text-[11px] font-mono uppercase tracking-[0.20em] text-[#CE826D]">
+                        {project.code}
+                      </span>
+                      <span className="mt-1 text-xs text-[#BDBDBD] line-clamp-1">
+                        {pickText(project.discipline, language)}
+                      </span>
+                    </div>
+                  )}
                   <div className="absolute inset-x-0 top-0 p-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent">
                     <span className="px-2 py-0.5 bg-[#050505]/90 border border-white/20 text-[11px] font-semibold tracking-[0.14em] text-white tabular-nums">
                       {project.code}
@@ -506,10 +540,14 @@ export function ProjectGalleryView({
                   <div className="space-y-3 min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.12em] text-[#CE826D]">
                       <span className="truncate">
-                        {pickText(project.discipline, language)} · {departmentName}
+                        {normalizeTagCompare(
+                          pickText(project.discipline, language),
+                        ) === normalizeTagCompare(departmentName)
+                          ? pickText(project.discipline, language)
+                          : `${pickText(project.discipline, language)} · ${departmentName}`}
                       </span>
                       <span className="text-[#9E9E9E] shrink-0">
-                        {project.studioBase}
+                        {formatStudioBaseLabel(project.studioBase, language)}
                       </span>
                     </div>
 

@@ -621,4 +621,98 @@ describe('Phase 04 · Integrated 3D Model Engine + Real WebGL Viewer (Agents A+B
     ).not.toBeInTheDocument();
     view.unmount();
   });
+
+  it('supports Phase 08.4 R-13 immersive mode (with Escape exit), collapsible technical panels, single return link, and floating controls', async () => {
+    const user = userEvent.setup();
+    persistDemoSessionForUser(DEMO_USERS[1]); // Architect
+
+    const view = renderWorkspaceAt('/workspace/projects/sd-proj-oa-26-101/model');
+    await waitFor(() => {
+      expect(screen.getByTestId('architectural-model-viewer')).toHaveAttribute(
+        'data-viewer-status',
+        'loaded',
+      );
+    });
+
+    // 1. Single return link: exactly one "Voltar ao Dossier" link and zero duplicate inner return buttons
+    const dossierLinks = screen.getAllByRole('link', { name: /Voltar ao Dossier/i });
+    expect(dossierLinks).toHaveLength(1);
+    expect(
+      screen.queryByRole('button', { name: /Voltar ao dossier/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Catálogo de projectos/i }),
+    ).not.toBeInTheDocument();
+
+    // 2. Floating compact controls anchored on the mounted stage
+    expect(screen.getByTestId('model-viewer-controls')).toHaveAttribute(
+      'data-floating',
+      'true',
+    );
+
+    // 3. Collapsible Inspector panel (aria-expanded true -> false -> true)
+    const inspectorToggle = screen.getByTestId('model-viewer-inspector-toggle');
+    expect(inspectorToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('model-telemetry-triangles')).toBeInTheDocument();
+
+    await user.click(inspectorToggle);
+    expect(inspectorToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      screen.queryByTestId('model-telemetry-triangles'),
+    ).not.toBeInTheDocument();
+
+    await user.click(inspectorToggle);
+    expect(inspectorToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('model-telemetry-triangles')).toBeInTheDocument();
+
+    // 4. Collapsible Files & Notes panel (aria-expanded true -> false -> true)
+    const filesToggle = screen.getByTestId('model-engine-files-toggle');
+    expect(filesToggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('model-category-demo-assets')).toBeInTheDocument();
+
+    await user.click(filesToggle);
+    expect(filesToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      screen.queryByTestId('model-category-demo-assets'),
+    ).not.toBeInTheDocument();
+
+    await user.click(filesToggle);
+    expect(filesToggle).toHaveAttribute('aria-expanded', 'true');
+
+    // 5. Immersive mode hides auxiliary chrome & inspector, maximizes stage, and exits on Escape
+    const immersiveToggle = screen.getByTestId('model-engine-immersive-toggle');
+    await user.click(immersiveToggle);
+
+    expect(screen.getByTestId('project-model-engine-page')).toHaveAttribute(
+      'data-immersive',
+      'true',
+    );
+    expect(screen.getByTestId('architectural-model-viewer')).toHaveAttribute(
+      'data-immersive',
+      'true',
+    );
+    expect(
+      screen.queryByTestId('model-telemetry-triangles'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('model-engine-files-toggle'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('model-engine-exit-immersive')).toBeInTheDocument();
+
+    // Essential camera controls remain accessible inside immersive mode
+    expect(
+      screen.getByRole('button', { name: /Vista superior/i }),
+    ).toBeInTheDocument();
+
+    // Press Escape to exit immersive mode
+    await user.keyboard('{Escape}');
+    expect(screen.getByTestId('project-model-engine-page')).toHaveAttribute(
+      'data-immersive',
+      'false',
+    );
+    expect(screen.getByTestId('model-telemetry-triangles')).toBeInTheDocument();
+    expect(screen.getByTestId('model-engine-files-toggle')).toBeInTheDocument();
+
+    view.unmount();
+  });
 });
