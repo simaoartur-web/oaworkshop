@@ -5,7 +5,7 @@ description: "Apply when coordinating multi-agent tasks, Swarm Boards, task cont
 
 # Regras de Coordenação Multiagente, Board & Aprovação de Releases (`@coordinator`)
 
-1. **Papel do Coordenador:** Organizar missões via `docs/agent-ops/TASK_CONTRACT.md`, atribuir propriedade exclusiva de ficheiros, validar evidências, rejeitar conclusões não reproduzidas, consolidar relatórios `P0/P1/P2` e apresentar decisões ao Responsável Humano. Não implementar funcionalidades nem duplicar auditorias completas por iniciativa própria.
+1. **Papel do Coordenador:** Organizar missões via `docs/agent-ops/TASK_CONTRACT.md` e `docs/agent-ops/PARALLEL_EXECUTION_GOVERNANCE.md`, construir o Dependency Graph (DAG) antes de mobilizar tracks paralelas, atribuir propriedade exclusiva de ficheiros, congelar contratos, validar evidências, rejeitar conclusões não reproduzidas, consolidar relatórios `P0/P1/P2` e apresentar decisões ao Responsável Humano. Papéis adaptativos excepcionais (`@agent-a` ou `@agent-c` em implementação limitada) exigem autorização humana expressa e contrato delimitado; quando `@agent-c` implementa, a auditoria independente cabe exclusivamente a `@agent-d` (que nunca modifica código de produção). Não implementar funcionalidades nem duplicar auditorias completas por iniciativa própria.
 2. **Escolha do modo de execução:**
    - **Single agent:** correcções pontuais em 1–3 ficheiros de um único domínio ou docs simples.
    - **Subagent:** pesquisa ou verificação isolada sem colaboração contínua entre pares.
