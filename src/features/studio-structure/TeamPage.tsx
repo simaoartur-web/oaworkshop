@@ -9,8 +9,10 @@ import {
   FILTER_LABEL_CLASS,
   FilterBar,
 } from '../../design-system/FilterBar';
+import { PlateHeader } from '../../design-system/PlateHeader';
 import { pickLocalized } from '../../locales';
 import { formatStudioBaseLabel } from '../../utils/editorialFormatting';
+import { DEPARTMENTS_TEAM_COPY } from './departmentsTeamCopy';
 import { STUDIO_STRUCTURE_I18N } from './i18n';
 import { useStudioStructure } from './useStudioStructure';
 
@@ -31,6 +33,7 @@ export function TeamPage() {
   const { teamMembers, getTeamMemberById } = useStudioStructure();
   const [searchParams, setSearchParams] = useSearchParams();
   const dict = STUDIO_STRUCTURE_I18N[language];
+  const extra = DEPARTMENTS_TEAM_COPY[language].team;
 
   const rawDeptParam = searchParams.get('dept');
   const departmentFilter: 'all' | DepartmentId =
@@ -159,27 +162,17 @@ export function TeamPage() {
 
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-6 text-white">
-      {/* Header Plate */}
-      <header className="pb-6 oa-hairline-b space-y-2">
-        <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.20em]">
-          <span className="text-[#CE826D]">{dict.team.eyebrow}</span>
-          <span aria-hidden="true" className="text-white/25">
-            ·
-          </span>
-          <span className="border border-white/16 bg-[#181818] px-2 py-0.5 text-[#E0E0E0]">
-            {dict.common.localSavedBadge}
-          </span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-light tracking-tight text-white">
-          {dict.team.heading}
-        </h1>
-        <p className="text-xs sm:text-sm text-[#BDBDBD] max-w-3xl leading-relaxed">
-          {dict.team.subtitle}
-        </p>
+      <div className="space-y-3">
+        <PlateHeader
+          eyebrow={dict.team.eyebrow}
+          title={dict.team.heading}
+          subtitle={dict.team.subtitle}
+          demoBadgeLabel={dict.common.localSavedBadge}
+        />
         <p className="text-xs text-[#CCCCCC] border-l-2 border-[#A65D4A] bg-[#141414] px-3.5 py-2 max-w-3xl">
           {dict.team.honestBanner}
         </p>
-      </header>
+      </div>
 
       {/* Filters Toolbar */}
       <FilterBar
@@ -300,6 +293,7 @@ export function TeamPage() {
           >
             {filteredMembers.map((profile) => {
               const isSelected = selectedProfile?.user.id === profile.user.id;
+              const isCurrentSession = profile.user.id === currentUser.id;
               return (
                 <button
                   key={profile.user.id}
@@ -327,9 +321,16 @@ export function TeamPage() {
                         {profile.assignedTasks.length}T
                       </span>
                     </div>
-                    <p className="text-sm font-medium text-white truncate">
-                      {profile.user.name}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-medium text-white truncate">
+                        {profile.user.name}
+                      </p>
+                      {isCurrentSession && (
+                        <span className="text-[10px] font-mono uppercase tracking-[0.12em] px-1.5 py-0.5 border border-[#A65D4A]/60 bg-[#A65D4A]/15 text-[#F0D6CE] shrink-0">
+                          {extra.activeSessionBadge}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-[#BDBDBD] truncate">
                       {pickLocalized(profile.user.roleLabel, language)} ·{' '}
                       {pickLocalized(profile.department.name, language)}
@@ -345,22 +346,27 @@ export function TeamPage() {
             <section
               aria-labelledby="team-profile-heading"
               data-testid="team-member-detail"
-              className="lg:col-span-7 border border-white/12 bg-[#111111] p-5 sm:p-7 space-y-6 min-w-0"
+              className="lg:col-span-7 border border-white/12 bg-[#111111] p-5 sm:p-6 space-y-5 min-w-0"
             >
-              <div className="pb-5 oa-hairline-b flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-mono uppercase tracking-[0.20em] text-[#CE826D]">
-                    {dict.team.profile.eyebrow} · {selectedProfile.user.code}
-                  </p>
-                  <h2
-                    id="team-profile-heading"
-                    className="text-xl sm:text-2xl font-light text-white"
-                  >
-                    {selectedProfile.user.name}
-                  </h2>
-                  <p className="text-sm text-[#E0E0E0]">
-                    {pickLocalized(selectedProfile.user.roleLabel, language)}
-                  </p>
+              <div className="pb-4 oa-hairline-b flex flex-wrap items-start justify-between gap-4">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <span className="h-12 w-12 border border-[#A65D4A]/70 bg-[#A65D4A]/16 inline-flex items-center justify-center text-sm font-semibold tracking-wider text-white shrink-0">
+                    {selectedProfile.user.initials}
+                  </span>
+                  <div className="space-y-1 min-w-0">
+                    <p className="text-[11px] font-mono uppercase tracking-[0.20em] text-[#CE826D]">
+                      {dict.team.profile.eyebrow} · {selectedProfile.user.code}
+                    </p>
+                    <h2
+                      id="team-profile-heading"
+                      className="text-xl sm:text-2xl font-light text-white"
+                    >
+                      {selectedProfile.user.name}
+                    </h2>
+                    <p className="text-sm text-[#E0E0E0]">
+                      {pickLocalized(selectedProfile.user.roleLabel, language)}
+                    </p>
+                  </div>
                 </div>
 
                 <Link
@@ -372,9 +378,10 @@ export function TeamPage() {
                 </Link>
               </div>
 
-              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="border border-white/12 bg-[#161616] p-3">
-                  <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
+              {/* Clean 2-col metadata layout: full-width Demo Email prevents mid-word wrapping */}
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="border border-white/12 bg-[#161616] p-3 min-w-0">
+                  <dt className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#BDBDBD]">
                     {dict.team.profile.departmentLabel}
                   </dt>
                   <dd className="mt-1 text-white font-medium">
@@ -382,20 +389,59 @@ export function TeamPage() {
                     {pickLocalized(selectedProfile.department.name, language)}
                   </dd>
                 </div>
-                <div className="border border-white/12 bg-[#161616] p-3">
-                  <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
+                <div className="border border-white/12 bg-[#161616] p-3 min-w-0">
+                  <dt className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#BDBDBD]">
                     {dict.team.profile.baseLabel}
                   </dt>
                   <dd className="mt-1 text-white font-medium">
                     {formatStudioBaseLabel(selectedProfile.user.studioBase, language)}
                   </dd>
                 </div>
-                <div className="border border-white/12 bg-[#161616] p-3">
-                  <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
+                <div className="sm:col-span-2 border border-white/12 bg-[#161616] p-3 min-w-0">
+                  <dt className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#BDBDBD]">
                     {dict.team.profile.emailLabel}
                   </dt>
-                  <dd className="mt-1 font-mono text-[#E0E0E0] break-all">
+                  <dd
+                    data-testid="team-member-email"
+                    className="mt-1 font-mono text-[#E0E0E0] break-words"
+                  >
                     {selectedProfile.user.email}
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Compact Derived Workload Strip */}
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                <div className="border border-white/10 bg-[#0E0E0E] px-3 py-2.5 min-w-0">
+                  <dt className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#BDBDBD]">
+                    {extra.ledShort}
+                  </dt>
+                  <dd className="mt-0.5 text-lg font-light tabular-nums text-white">
+                    {selectedProfile.ledProjects.length}
+                  </dd>
+                </div>
+                <div className="border border-white/10 bg-[#0E0E0E] px-3 py-2.5 min-w-0">
+                  <dt className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#BDBDBD]">
+                    {extra.contributedShort}
+                  </dt>
+                  <dd className="mt-0.5 text-lg font-light tabular-nums text-white">
+                    {selectedProfile.contributedProjects.length}
+                  </dd>
+                </div>
+                <div className="border border-white/10 bg-[#0E0E0E] px-3 py-2.5 min-w-0">
+                  <dt className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#CE826D]">
+                    {extra.openTasksShort}
+                  </dt>
+                  <dd className="mt-0.5 text-lg font-light tabular-nums text-white">
+                    {selectedProfile.openTasksCount}
+                  </dd>
+                </div>
+                <div className="border border-white/10 bg-[#0E0E0E] px-3 py-2.5 min-w-0">
+                  <dt className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#BDBDBD]">
+                    {extra.completedTasksShort}
+                  </dt>
+                  <dd className="mt-0.5 text-lg font-light tabular-nums text-white">
+                    {selectedProfile.completedTasksCount}
                   </dd>
                 </div>
               </dl>
@@ -409,8 +455,8 @@ export function TeamPage() {
                 </p>
               </div>
 
-              {/* Led vs Contributed Projects */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Led vs Contributed Projects (items-start prevents empty voids) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                 <div className="border border-white/12 bg-[#0E0E0E] p-4 space-y-2.5">
                   <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-white">
                     {dict.team.profile.ledProjectsTitle} (

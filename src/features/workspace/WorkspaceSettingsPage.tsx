@@ -1,4 +1,10 @@
-import { ArrowLeft, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  LogOut,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react';
 import { useEffect, useId } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useWorkspaceSession } from '../../app/WorkspaceSessionContext';
@@ -9,8 +15,18 @@ import { STUDIO_DESK_STORAGE_KEY } from '../../data/studioDeskFixtures';
 import { LanguageToggle } from '../../design-system/LanguageToggle';
 import { PlateHeader } from '../../design-system/PlateHeader';
 import { pickLocalized } from '../../locales';
+import { formatStudioBaseLabel } from '../../utils/editorialFormatting';
 import { SHELL_STORAGE_KEYS } from '../workspace-shell/shellDemoState';
 import { useOptionalWorkspaceShellUi } from '../workspace-shell/shellUiContext';
+
+const LOCAL_DIAGNOSTIC_KEYS = [
+  STORAGE_KEYS.SESSION,
+  STORAGE_KEYS.PREFERENCES,
+  SHELL_STORAGE_KEYS.NOTIFICATIONS,
+  SHELL_STORAGE_KEYS.RAIL_COMPACT,
+  STUDIO_DESK_STORAGE_KEY,
+  PROJECT_LIBRARY_STORAGE_KEY,
+] as const;
 
 export function WorkspaceSettingsPage() {
   const {
@@ -27,7 +43,8 @@ export function WorkspaceSettingsPage() {
   } = useWorkspaceSession();
   const shellUi = useOptionalWorkspaceShellUi();
   const navigate = useNavigate();
-  const skipInputId = useId();
+  const skipLabelId = useId();
+  const skipDescId = useId();
 
   useEffect(() => {
     document.title = t.shell.settings.pageTitle;
@@ -79,45 +96,57 @@ export function WorkspaceSettingsPage() {
           </h2>
         </div>
 
-        {/* Language */}
+        {/* Skip /welcome — Accessible Switch consistent with sibling 44px controls */}
         <div className="p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="text-sm font-medium text-white">
-              {t.shell.settings.languageTitle}
-            </h3>
-            <p className="text-xs text-[#BDBDBD]">
-              {t.shell.settings.languageDesc}
-            </p>
-          </div>
-          <LanguageToggle
-            language={language}
-            onChange={setLanguage}
-            ptAriaLabel={t.common.switchToPt}
-            enAriaLabel={t.common.switchToEn}
-          />
-        </div>
-
-        {/* Skip /welcome */}
-        <div className="p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <label
-              htmlFor={skipInputId}
-              className="block text-sm font-medium text-white cursor-pointer"
+            <span
+              id={skipLabelId}
+              className="block text-sm font-medium text-white"
             >
               {t.shell.settings.welcomeToggleTitle}
-            </label>
-            <p className="text-xs text-[#BDBDBD]">
+            </span>
+            <p id={skipDescId} className="text-xs text-[#BDBDBD]">
               {t.shell.settings.welcomeToggleDesc}
             </p>
           </div>
 
-          <input
-            id={skipInputId}
-            type="checkbox"
-            checked={preferences.skipWelcomeOnLogin}
-            onChange={(event) => setSkipWelcomeOnLogin(event.target.checked)}
-            className="h-5 w-5 accent-[#A65D4A] cursor-pointer shrink-0"
-          />
+          <button
+            type="button"
+            role="switch"
+            aria-checked={preferences.skipWelcomeOnLogin}
+            aria-labelledby={skipLabelId}
+            aria-describedby={skipDescId}
+            onClick={() =>
+              setSkipWelcomeOnLogin(!preferences.skipWelcomeOnLogin)
+            }
+            className={`min-h-[44px] px-3.5 border inline-flex items-center gap-3 transition-colors cursor-pointer shrink-0 ${
+              preferences.skipWelcomeOnLogin
+                ? 'border-[#A65D4A] bg-[#181311] text-white'
+                : 'border-white/14 bg-[#0D0D0D] text-[#BDBDBD] hover:text-white hover:border-white/28'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-5 w-9 items-center border transition-colors ${
+                preferences.skipWelcomeOnLogin
+                  ? 'border-[#CE826D] bg-[#A65D4A]'
+                  : 'border-white/20 bg-[#1B1B1B]'
+              }`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 bg-white transition-transform ${
+                  preferences.skipWelcomeOnLogin
+                    ? 'translate-x-[17px]'
+                    : 'translate-x-[2px]'
+                }`}
+              />
+            </span>
+            <span className="text-xs font-mono uppercase tracking-[0.14em]">
+              {preferences.skipWelcomeOnLogin
+                ? t.shell.settings.welcomeToggleOn
+                : t.shell.settings.welcomeToggleOff}
+            </span>
+          </button>
         </div>
 
         {/* Reduced motion */}
@@ -134,7 +163,7 @@ export function WorkspaceSettingsPage() {
           <div
             role="group"
             aria-label={t.shell.settings.motionTitle}
-            className="inline-flex border border-white/14 bg-[#0D0D0D]"
+            className="inline-flex border border-white/14 bg-[#0D0D0D] shrink-0"
           >
             <button
               type="button"
@@ -178,7 +207,7 @@ export function WorkspaceSettingsPage() {
             <div
               role="group"
               aria-label={t.shell.settings.railTitle}
-              className="inline-flex border border-white/14 bg-[#0D0D0D]"
+              className="inline-flex border border-white/14 bg-[#0D0D0D] shrink-0"
             >
               <button
                 type="button"
@@ -207,6 +236,24 @@ export function WorkspaceSettingsPage() {
             </div>
           </div>
         )}
+
+        {/* Language (compact row explicitly linked to top-bar PT | EN) */}
+        <div className="px-5 sm:px-7 py-4 bg-[#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <h3 className="text-xs font-medium uppercase tracking-[0.14em] text-[#E0E0E0]">
+              {t.shell.settings.languageTitle}
+            </h3>
+            <p className="text-xs text-[#9E9E9E]">
+              {t.shell.settings.languageDesc}
+            </p>
+          </div>
+          <LanguageToggle
+            language={language}
+            onChange={setLanguage}
+            ptAriaLabel={t.common.switchToPt}
+            enAriaLabel={t.common.switchToEn}
+          />
+        </div>
       </section>
 
       {/* Active Demo Profile Simulator */}
@@ -237,7 +284,7 @@ export function WorkspaceSettingsPage() {
                 }`}
               >
                 <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#CE826D]">
-                  {item.code} · {item.studioBase}
+                  {item.code} · {formatStudioBaseLabel(item.studioBase, language)}
                 </span>
                 <span className="mt-0.5 block text-xs font-medium text-white truncate">
                   {item.name}
@@ -251,57 +298,76 @@ export function WorkspaceSettingsPage() {
         </div>
       </section>
 
-      {/* Local Storage Audit & Full Demo Reset */}
-      <section
-        aria-labelledby="settings-storage-heading"
-        className="border border-white/12 bg-[#0E0E0E] p-5 sm:p-7 space-y-4"
+      {/* Collapsible Local Technical Diagnostics (<details>) */}
+      <details
+        data-testid="settings-technical-diagnostics"
+        className="group border border-white/12 bg-[#0E0E0E]"
       >
-        <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.20em] text-white">
-          <ShieldCheck
-            size={15}
-            strokeWidth={1.4}
-            className="text-[#A65D4A]"
-            aria-hidden="true"
-          />
-          <h2 id="settings-storage-heading">
-            {t.shell.settings.storageAuditTitle}
-          </h2>
-        </div>
+        <summary className="min-h-[48px] px-5 sm:px-7 py-3.5 flex items-center justify-between gap-3 cursor-pointer list-none select-none hover:bg-[#141414] transition-colors">
+          <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-[#E0E0E0]">
+            <ShieldCheck
+              size={15}
+              strokeWidth={1.4}
+              className="text-[#A65D4A] shrink-0"
+              aria-hidden="true"
+            />
+            <span>{t.shell.settings.storageAuditTitle}</span>
+          </span>
+          <span className="flex items-center gap-2 text-[11px] font-mono text-[#BDBDBD] shrink-0">
+            <span className="tabular-nums">
+              {LOCAL_DIAGNOSTIC_KEYS.length}{' '}
+              {t.shell.settings.storageKeysCountSuffix}
+            </span>
+            <ChevronDown
+              size={15}
+              strokeWidth={1.5}
+              aria-hidden="true"
+              className="transition-transform group-open:rotate-180"
+            />
+          </span>
+        </summary>
 
-        <p className="text-xs text-[#E6E6E6]">
-          {t.shell.settings.storageZeroPassword}
-        </p>
-        <p className="text-xs text-[#B8B8B8]">
-          {t.shell.settings.storageResetScopeNote}
-        </p>
-
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#B8B8B8]">
-            {t.shell.settings.activeStorageKeysLabel}
+        <div className="px-5 sm:px-7 pb-5 pt-3 border-t border-white/10 space-y-3">
+          <p className="text-xs text-[#E6E6E6]">
+            {t.shell.settings.storageZeroPassword}
           </p>
-          <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs font-mono text-[#BDBDBD]">
-            <li className="border border-white/10 bg-[#141414] px-3 py-2">
-              {STORAGE_KEYS.SESSION}
-            </li>
-            <li className="border border-white/10 bg-[#141414] px-3 py-2">
-              {STORAGE_KEYS.PREFERENCES}
-            </li>
-            <li className="border border-white/10 bg-[#141414] px-3 py-2">
-              {SHELL_STORAGE_KEYS.NOTIFICATIONS}
-            </li>
-            <li className="border border-white/10 bg-[#141414] px-3 py-2">
-              {SHELL_STORAGE_KEYS.RAIL_COMPACT}
-            </li>
-            <li className="border border-white/10 bg-[#141414] px-3 py-2">
-              {STUDIO_DESK_STORAGE_KEY}
-            </li>
-            <li className="border border-white/10 bg-[#141414] px-3 py-2">
-              {PROJECT_LIBRARY_STORAGE_KEY}
-            </li>
-          </ul>
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.16em] text-[#B8B8B8]">
+              {t.shell.settings.activeStorageKeysLabel}
+            </p>
+            <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs font-mono text-[#BDBDBD]">
+              {LOCAL_DIAGNOSTIC_KEYS.map((key) => (
+                <li
+                  key={key}
+                  className="border border-white/10 bg-[#141414] px-3 py-2 break-all"
+                >
+                  {key}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      {/* Clearly Separated Session & Destructive Demo Reset Zone */}
+      <section
+        aria-labelledby="settings-session-actions-heading"
+        data-testid="settings-session-actions"
+        className="border border-[#A65D4A]/35 bg-[#120F0E] p-5 sm:p-7 space-y-4"
+      >
+        <div className="space-y-1">
+          <h2
+            id="settings-session-actions-heading"
+            className="text-xs font-medium uppercase tracking-[0.20em] text-white"
+          >
+            {t.shell.settings.storageResetTitle}
+          </h2>
+          <p className="text-xs text-[#CCCCCC]">
+            {t.shell.settings.storageResetScopeNote}
+          </p>
         </div>
 
-        <div className="pt-2 flex flex-wrap items-center gap-3">
+        <div className="pt-1 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleSignOut}
@@ -314,7 +380,7 @@ export function WorkspaceSettingsPage() {
           <button
             type="button"
             onClick={handleResetDemo}
-            className="min-h-[44px] px-4 py-2.5 border border-white/16 hover:border-[#E58573] text-xs font-medium uppercase tracking-[0.16em] text-[#BDBDBD] hover:text-[#E58573] inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 border border-[#A65D4A]/60 bg-[#1A1210] hover:border-[#E58573] text-xs font-medium uppercase tracking-[0.16em] text-[#F0D6CE] hover:text-[#E58573] inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <RotateCcw size={14} strokeWidth={1.4} aria-hidden="true" />
             <span>{t.common.resetDemoData}</span>
