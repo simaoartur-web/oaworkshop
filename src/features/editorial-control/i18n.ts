@@ -40,6 +40,9 @@ export interface EditorialControlDictionary {
       previewCta: string;
       noteLabel: string;
       notePlaceholder: string;
+      addNoteToggle: string;
+      hideNoteToggle: string;
+      noteReadyBadge: string;
       lastDecisionLabel: string;
       noHistoryYet: string;
       historyCountLabel: (count: number) => string;
@@ -93,6 +96,7 @@ export interface EditorialControlDictionary {
     totals: {
       projects: string;
       activeProjects: string;
+      activeProjectsBreakdown: (inFlight: number, completed: number) => string;
       tasks: string;
       techRefs: string;
       editorialQueue: string;
@@ -187,6 +191,9 @@ const pt: EditorialControlDictionary = {
       previewCta: 'Pré-visualizar portfólio (local)',
       noteLabel: 'Nota editorial opcional (PT/EN)',
       notePlaceholder: 'Registar critério de curadoria ou observação de revisão…',
+      addNoteToggle: 'Adicionar nota editorial',
+      hideNoteToggle: 'Ocultar nota editorial',
+      noteReadyBadge: 'Nota preparada',
       lastDecisionLabel: 'Último registo editorial',
       noHistoryYet: 'Sem transições editoriais registadas (privado por omissão).',
       historyCountLabel: (count) =>
@@ -250,6 +257,8 @@ const pt: EditorialControlDictionary = {
     totals: {
       projects: 'Projectos totais',
       activeProjects: 'Activos',
+      activeProjectsBreakdown: (inFlight, completed) =>
+        `${inFlight} em curso · ${completed} ${completed === 1 ? 'concluído' : 'concluídos'}`,
       tasks: 'Tarefas activas',
       techRefs: 'Fichas técnicas',
       editorialQueue: 'Em revisão / pub. demo',
@@ -344,6 +353,9 @@ const en: EditorialControlDictionary = {
       previewCta: 'Preview portfolio (local)',
       noteLabel: 'Optional editorial note (PT/EN)',
       notePlaceholder: 'Record curation rationale or review observation…',
+      addNoteToggle: 'Add editorial note',
+      hideNoteToggle: 'Hide editorial note',
+      noteReadyBadge: 'Note drafted',
       lastDecisionLabel: 'Latest editorial record',
       noHistoryYet: 'No editorial transitions recorded (private by default).',
       historyCountLabel: (count) =>
@@ -407,6 +419,8 @@ const en: EditorialControlDictionary = {
     totals: {
       projects: 'Total projects',
       activeProjects: 'Active',
+      activeProjectsBreakdown: (inFlight, completed) =>
+        `${inFlight} in progress · ${completed} completed`,
       tasks: 'Active tasks',
       techRefs: 'Technical refs',
       editorialQueue: 'In review / demo pub.',
