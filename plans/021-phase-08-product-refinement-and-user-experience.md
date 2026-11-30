@@ -1,6 +1,6 @@
 # Plano 021 · Fase 08 — Product Refinement & User Experience
 
-- **Estado:** **FASE 08.2 CONCLUÍDA (`PR #4` · `af9d596`) · FASE 08.3 CONCLUÍDA (`PR #5` · `205c1f2`, candidato `f435f2a`, `150/150` Vitest, `0` vulnerabilidades, CI `quality-gate` + `e2e-visual` PASS) · FASE 08.4 EM EXECUÇÃO** *(autorização de encerramento da 08.3 e arranque da 08.4 em `2026-11-29 22:10+02:00`)*
+- **Estado:** **FASE 08.2 CONCLUÍDA (`PR #4` · `af9d596`) · FASE 08.3 CONCLUÍDA (`PR #5` · `205c1f2`) · FASE 08.4 CONCLUÍDA (`PR #6` · `e3105b0`, candidato `6da006b`, Quality Gate pós-merge 100% PASS) · AGUARDA APROVAÇÃO HUMANA PARA FASE 08.5**
 - **Branch documental:** `codex/docs-f08-plan-021`
 - **Base canónica preservada (`origin/codex/f02-integration-preview`):** `1abaa9d26bc10bc44a65584479d36781494c9e60` (`1abaa9d` — Versão Demonstrativa Fases 00–07 oficialmente encerrada)
 - **Estado de `main` / Website Público (`oaworkshop`):** `e468fe7cb043844855c529477616f6e873c45190` *(100% intocado)*
@@ -102,6 +102,8 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
   - **Motor 3D (`/model`):** modo imersivo de palco maximizado, controlos flutuantes compactos, painéis recolhíveis e remoção de links de retorno duplicados, preservando `ADR-010`, validação `.glb`/`.gltf`/`.skp`, limite `50 MB`, revogação de `ObjectURL` e `0 B` de WebGL no entry;
   - Relatórios `08-4-FE-01` e `08-4-QA-01`.
 - **Critérios de Aceitação:** Área útil do `<canvas>` 3D maximizada em `1440px`/`768px`/`375px` com painéis recolhíveis acessíveis por teclado; `0 B` de `vendor-three`/`vendor-r3f` em `dist/index.html`; todos os testes `modelEngine*`, `projectLibrary*`, `studioDesk`, `operationsExperience` e `e2e-visual` 100% PASS.
+- **Estado:** **CONCLUÍDA** (`PR #6` · `e3105b098f0bdb046e2c5b93c01be6f134ec3bfb`, candidato `6da006b`, Quality Gate pós-merge 100% PASS em `2026-11-30`).
+- **Nota cosmética menor registada:** A barra flutuante compacta de controlos 3D apresenta scroll horizontal interno em vista padrão (`MODO IMERSIVO` à extremidade direita); não bloqueante, registada para polimento futuro.
 
 ### Missão **08.5** — Biblioteca Técnica Visual & Refinamento Estrutural/Editorial `05`–`11` (`R-09`, `R-10`, `R-11`, `R-14`)
 - **Branches:** `codex/f085-structure-editorial-agent-b` (`@agent-b`, `T2`) → `codex/f085-qa-agent-d` (`@agent-d`, `T1`) → `codex/f085-integration-candidate` → PR para `codex/f02-integration-preview`
@@ -135,4 +137,16 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
 
 ---
 
-> **Próxima acção necessária:** Aprovação expressa do responsável humano (`APROVADO: plans/021-phase-08-product-refinement-and-user-experience.md`) antes de iniciar a **Fase 08.2**.
+## 6. Dívida Técnica e Observações Registadas (Sem Alterações Não Autorizadas)
+
+1. **Dependências de Desenvolvimento (`npm audit` árvore completa — `0` vulnerabilidades em produção):**
+   - **2 críticas (`devDependencies`):** `vitest` (directa) → `tinypool` (*Prototype Pollution gadget in worker/run options*);
+   - **8 moderadas (`devDependencies`):** `typescript-eslint` (directa) → `@typescript-eslint/{eslint-plugin,parser,type-utils,typescript-estree,utils}` → `minimatch` (*globparts amplification ReDoS*), e `@vitest/mocker` (*Path Traversal / manual mock registration*);
+   - **Produção (`npm audit --omit=dev --audit-level=high`):** **`0` vulnerabilidades**.
+   - **Política:** Proibido executar `npm audit fix --force`; qualquer actualização major de `vitest` ou `typescript-eslint` será tratada em janela controlada com plano próprio.
+2. **Avisos de Depreciação:** Anotações de depreciação de runtime nas GitHub Actions e aviso `THREE_CJS_DEPRECATED` (`require("three")`) durante execução de Vitest/jsdom — sem impacto funcional em produção.
+3. **Dimensão de Chunks Vite:** Aviso de minificação sobre `vendor-three` (`798.92 kB` raw / `206.13 kB` gzip > `500 kB`), integralmente mitigado por code-splitting/lazy-loading estrito (`0 B` carregados fora de `/workspace/projects/:id/model`).
+
+---
+
+> **Próxima acção necessária:** Aprovação expressa do responsável humano antes de iniciar a **Fase 08.5** (`R-09`, `R-10`, `R-11`, `R-14`).
