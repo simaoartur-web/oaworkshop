@@ -1,11 +1,12 @@
-import { ArrowUpRight, Plus, X } from 'lucide-react';
+import { LayoutGrid, Plus, Rows3, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useWorkspaceSession } from '../../app/WorkspaceSessionContext';
 import { DEPARTMENTS } from '../../data/fixtures';
 import type {
   CreateTechnicalReferenceInput,
   TechnicalLibraryCategory,
+  TechnicalReferenceRecord,
 } from '../../data/studioStructureTypes';
 import type { DepartmentId } from '../../data/types';
 import {
@@ -13,9 +14,19 @@ import {
   FILTER_LABEL_CLASS,
   FilterBar,
 } from '../../design-system/FilterBar';
+import { PlateHeader } from '../../design-system/PlateHeader';
 import { pickLocalized } from '../../locales';
 import { useProjectLibrary } from '../project-library/useProjectLibrary';
 import { STUDIO_STRUCTURE_I18N } from './i18n';
+import {
+  CATEGORY_SHORT_CODE,
+  TechnicalCategoryPattern,
+} from './library/TechnicalCategoryPattern';
+import {
+  TechnicalReferenceCard,
+  type TechnicalLibraryViewMode,
+} from './library/TechnicalReferenceCard';
+import { TechnicalReferenceDetailPanel } from './library/TechnicalReferenceDetailPanel';
 import { TechnicalReferenceDialog } from './TechnicalReferenceDialog';
 import { useStudioStructure } from './useStudioStructure';
 
@@ -60,6 +71,8 @@ export function TechnicalLibraryPage() {
     'all' | TechnicalLibraryCategory
   >('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<TechnicalLibraryViewMode>('catalog');
+  const [selectedDetailId, setSelectedDetailId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dismissedInvalidRef, setDismissedInvalidRef] = useState<string | null>(
     null,
@@ -98,6 +111,18 @@ export function TechnicalLibraryPage() {
     const map = new Map(projects.map((p) => [p.identity.id, p]));
     return map;
   }, [projects]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<TechnicalLibraryCategory, number> = {
+      material: 0,
+      constructive_system: 0,
+      technical_study: 0,
+    };
+    for (const item of technicalReferences) {
+      counts[item.category] += 1;
+    }
+    return counts;
+  }, [technicalReferences]);
 
   const filteredReferences = useMemo(() => {
     const query = normalizeSearch(searchQuery);
@@ -147,6 +172,19 @@ export function TechnicalLibraryPage() {
     searchQuery,
     technicalReferences,
   ]);
+
+  const activeDetailItem = useMemo(
+    () =>
+      selectedDetailId
+        ? (filteredReferences.find((item) => item.id === selectedDetailId) ??
+          null)
+        : null,
+    [filteredReferences, selectedDetailId],
+  );
+
+  const handleToggleDetail = useCallback((item: TechnicalReferenceRecord) => {
+    setSelectedDetailId((prev) => (prev === item.id ? null : item.id));
+  }, []);
 
   const handleCreateReference = useCallback(
     (input: CreateTechnicalReferenceInput) => {
@@ -215,38 +253,89 @@ export function TechnicalLibraryPage() {
         {liveAnnouncement}
       </div>
 
-      {/* Header Plate — visually distinct Technical Specification Index */}
-      <header className="pb-6 oa-hairline-b flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-2 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.20em]">
-            <span className="text-[#CE826D]">{dict.library.eyebrow}</span>
-            <span aria-hidden="true" className="text-white/25">
-              ·
-            </span>
-            <span className="border border-white/16 bg-[#181818] px-2 py-0.5 text-[#E0E0E0]">
-              {dict.common.localSavedBadge}
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-light tracking-tight text-white">
-            {dict.library.heading}
-          </h1>
-          <p className="text-xs sm:text-sm text-[#BDBDBD] leading-relaxed">
-            {dict.library.subtitle}
-          </p>
-          <p className="text-xs text-[#CCCCCC] border-l-2 border-[#A65D4A] bg-[#141414] px-3.5 py-2">
-            {dict.library.distinctNotice}
-          </p>
-        </div>
+      {/* Canonical Plate Header with Top Registration CTA (R-14) */}
+      <PlateHeader
+        eyebrow={dict.library.eyebrow}
+        title={dict.library.heading}
+        subtitle={dict.library.subtitle}
+        demoBadgeLabel={dict.common.localSavedBadge}
+        actions={
+          <button
+            type="button"
+            onClick={() => setDialogOpen(true)}
+            className="min-h-[44px] px-4 py-2 bg-[#A65D4A] hover:bg-[#B86B57] text-xs font-medium uppercase tracking-[0.16em] text-white inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0"
+          >
+            <Plus size={15} strokeWidth={1.6} aria-hidden="true" />
+            <span>{dict.library.newReferenceCta}</span>
+          </button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={() => setDialogOpen(true)}
-          className="min-h-[44px] px-4 py-2 bg-[#A65D4A] hover:bg-[#B86B57] text-xs font-medium uppercase tracking-[0.16em] text-white inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0 self-start lg:self-end"
-        >
-          <Plus size={15} strokeWidth={1.6} aria-hidden="true" />
-          <span>{dict.library.newReferenceCta}</span>
-        </button>
-      </header>
+      {/* Metadata-only Architectural Notice */}
+      <p className="text-xs text-[#CCCCCC] border-l-2 border-[#A65D4A] bg-[#141414] px-3.5 py-2.5">
+        {dict.library.distinctNotice}
+      </p>
+
+      {/* Visual Editorial Category Index (MAT / SYS / EST) */}
+      <section
+        aria-label={dict.library.filters.categoryAria}
+        data-testid="library-category-index"
+        className="grid grid-cols-1 md:grid-cols-3 gap-3"
+      >
+        {ALL_CATEGORIES.map((cat) => {
+          const active = categoryFilter === cat;
+          const shortCode = CATEGORY_SHORT_CODE[cat];
+          const count = categoryCounts[cat];
+          return (
+            <button
+              key={cat}
+              type="button"
+              data-testid={`library-category-plate-${cat}`}
+              onClick={() =>
+                setCategoryFilter((prev) => (prev === cat ? 'all' : cat))
+              }
+              aria-pressed={active}
+              className={`group text-left border overflow-hidden transition-colors cursor-pointer ${
+                active
+                  ? 'border-[#A65D4A] bg-[#181311]'
+                  : 'border-white/12 bg-[#111111] hover:border-white/30'
+              }`}
+            >
+              <div className="relative h-11 overflow-hidden oa-hairline-b bg-[#0A0A0A]">
+                <TechnicalCategoryPattern
+                  category={cat}
+                  className="absolute inset-0"
+                />
+                <div className="relative z-10 h-full px-3.5 flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.16em]">
+                  <span
+                    className={`px-1.5 py-0.5 border font-semibold ${
+                      active
+                        ? 'border-[#A65D4A] bg-[#A65D4A] text-white'
+                        : 'border-[#A65D4A]/65 bg-[#0D0D0D]/90 text-[#CE826D]'
+                    }`}
+                  >
+                    {shortCode}
+                  </span>
+                  <span className="px-2 py-0.5 border border-white/14 bg-[#0D0D0D]/90 text-[10px] text-[#E0E0E0]">
+                    {dict.library.sheetCountLabel(count)}
+                  </span>
+                </div>
+              </div>
+              <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span className="text-xs sm:text-sm font-medium text-white tracking-wide">
+                  {dict.categories[cat]}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 transition-colors ${
+                    active ? 'bg-[#A65D4A]' : 'bg-white/15 group-hover:bg-white/35'
+                  }`}
+                />
+              </div>
+            </button>
+          );
+        })}
+      </section>
 
       {/* Invalid URL Deep-Link Notice */}
       {invalidUrlRef && (
@@ -306,14 +395,10 @@ export function TechnicalLibraryPage() {
         </section>
       )}
 
-      {/* Category & Filter Bar */}
+      {/* Filter Bar with Category All Reset & Catalog / Compact View Switcher */}
       <FilterBar
         topSlot={
-          <div
-            role="group"
-            aria-label={dict.library.filters.categoryAria}
-            className="flex flex-wrap items-center gap-1.5"
-          >
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setCategoryFilter('all')}
@@ -326,24 +411,41 @@ export function TechnicalLibraryPage() {
             >
               {dict.common.allOption}
             </button>
-            {ALL_CATEGORIES.map((cat) => {
-              const active = categoryFilter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  aria-pressed={active}
-                  className={`min-h-[44px] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[#A65D4A] bg-[#A65D4A] text-white'
-                      : 'border-white/14 bg-[#101010] text-[#E0E0E0] hover:border-white/35'
-                  }`}
-                >
-                  {dict.categories[cat]}
-                </button>
-              );
-            })}
+
+            <div
+              role="group"
+              aria-label={dict.library.viewSwitcherAria}
+              className="inline-flex items-center border border-white/14 bg-[#101010]"
+            >
+              <button
+                type="button"
+                data-testid="library-view-catalog"
+                onClick={() => setViewMode('catalog')}
+                aria-pressed={viewMode === 'catalog'}
+                className={`min-h-[44px] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  viewMode === 'catalog'
+                    ? 'bg-[#A65D4A] text-white'
+                    : 'text-[#D4D4D4] hover:text-white'
+                }`}
+              >
+                <LayoutGrid size={14} strokeWidth={1.5} aria-hidden="true" />
+                <span>{dict.library.viewCatalogLabel}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="library-view-compact"
+                onClick={() => setViewMode('compact')}
+                aria-pressed={viewMode === 'compact'}
+                className={`min-h-[44px] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] inline-flex items-center gap-1.5 border-l border-white/14 transition-colors cursor-pointer ${
+                  viewMode === 'compact'
+                    ? 'bg-[#A65D4A] text-white'
+                    : 'text-[#D4D4D4] hover:text-white'
+                }`}
+              >
+                <Rows3 size={14} strokeWidth={1.5} aria-hidden="true" />
+                <span>{dict.library.viewCompactLabel}</span>
+              </button>
+            </div>
           </div>
         }
         summaryText={`${dict.library.showingPrefix}: ${filteredReferences.length} / ${technicalReferences.length}`}
@@ -414,7 +516,7 @@ export function TechnicalLibraryPage() {
         </div>
       </FilterBar>
 
-      {/* Technical Specification Sheets Ledger */}
+      {/* Editorial Catalog / Compact Ledger + Contextual Full Technical Sheet */}
       {filteredReferences.length === 0 ? (
         <section
           role="status"
@@ -434,121 +536,62 @@ export function TechnicalLibraryPage() {
             {dict.common.resetFilters}
           </button>
         </section>
+      ) : activeDetailItem ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div
+            data-testid="technical-library-grid"
+            className={`lg:col-span-7 ${
+              viewMode === 'compact'
+                ? 'space-y-2.5'
+                : 'grid grid-cols-1 xl:grid-cols-2 gap-4'
+            }`}
+          >
+            {filteredReferences.map((item) => (
+              <TechnicalReferenceCard
+                key={item.id}
+                item={item}
+                viewMode={viewMode}
+                isHighlighted={urlMatchedRef?.id === item.id}
+                isSelected={activeDetailItem.id === item.id}
+                language={language}
+                dict={dict}
+                projectById={projectById}
+                onSelectDetail={handleToggleDetail}
+              />
+            ))}
+          </div>
+          <div className="lg:col-span-5">
+            <TechnicalReferenceDetailPanel
+              item={activeDetailItem}
+              language={language}
+              dict={dict}
+              projectById={projectById}
+              onClose={() => setSelectedDetailId(null)}
+            />
+          </div>
+        </div>
       ) : (
         <div
           data-testid="technical-library-grid"
-          className="grid grid-cols-1 lg:grid-cols-2 gap-5"
+          className={
+            viewMode === 'compact'
+              ? 'space-y-2.5'
+              : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5'
+          }
         >
-          {filteredReferences.map((item) => {
-            const isHighlighted = urlMatchedRef?.id === item.id;
-            const dept = DEPARTMENTS[item.departmentId];
-            return (
-              <article
-                key={item.id}
-                data-testid={`tech-ref-card-${item.id}`}
-                className={`border p-5 space-y-4 transition-colors ${
-                  isHighlighted
-                    ? 'border-[#A65D4A] bg-[#181311]'
-                    : 'border-white/12 bg-[#111111]'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[#CE826D] font-semibold">
-                      {item.code}
-                    </span>
-                    <span className="px-2 py-0.5 border border-white/16 bg-[#181818] text-[#E0E0E0]">
-                      {dict.categories[item.category]}
-                    </span>
-                  </div>
-                  <span className="text-[#BDBDBD]">
-                    {item.origin === 'local-created'
-                      ? dict.library.card.localCreatedBadge
-                      : dict.library.card.seedReferenceBadge}
-                  </span>
-                </div>
-
-                <div className="space-y-1.5">
-                  <h2 className="text-lg font-light text-white leading-snug">
-                    {pickLocalized(item.title, language)}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#CCCCCC] leading-relaxed">
-                    {pickLocalized(item.summary, language)}
-                  </p>
-                </div>
-
-                <dl className="space-y-2.5 pt-3 oa-hairline-t text-xs">
-                  <div>
-                    <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#CE826D]">
-                      {dict.library.card.specsLabel}
-                    </dt>
-                    <dd className="mt-0.5 font-mono text-[#E0E0E0] leading-relaxed">
-                      {pickLocalized(item.technicalSpecs, language)}
-                    </dd>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                      <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
-                        {dict.library.card.originLabel}
-                      </dt>
-                      <dd className="mt-0.5 text-[#E0E0E0]">
-                        {pickLocalized(item.originRegion, language)}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
-                        {dict.library.card.standardsLabel}
-                      </dt>
-                      <dd className="mt-0.5 font-mono text-[#E0E0E0]">
-                        {item.standardsTag}
-                      </dd>
-                    </div>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
-                      {dict.library.card.citationLabel}
-                    </dt>
-                    <dd className="mt-0.5 text-[#BDBDBD]">
-                      {pickLocalized(item.referenceCitation, language)}
-                      {dept ? ` · ${dept.code}` : ''}
-                    </dd>
-                  </div>
-                </dl>
-
-                {/* Related Project Dossier Links */}
-                <div className="pt-3 oa-hairline-t flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
-                    {dict.library.card.relatedProjectsLabel}
-                  </span>
-                  {item.relatedProjectIds.length === 0 ? (
-                    <span className="text-xs text-[#9E9E9E]">
-                      {dict.library.card.noRelatedProjects}
-                    </span>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {item.relatedProjectIds.map((projId) => {
-                        const proj = projectById.get(projId);
-                        return (
-                          <Link
-                            key={projId}
-                            to={`/workspace/projects/${projId}`}
-                            className="min-h-[36px] px-2.5 py-1 border border-white/18 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-mono uppercase tracking-[0.12em] text-white inline-flex items-center gap-1 transition-colors"
-                          >
-                            <span>{proj ? proj.identity.code : projId}</span>
-                            <ArrowUpRight
-                              size={12}
-                              strokeWidth={1.6}
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+          {filteredReferences.map((item) => (
+            <TechnicalReferenceCard
+              key={item.id}
+              item={item}
+              viewMode={viewMode}
+              isHighlighted={urlMatchedRef?.id === item.id}
+              isSelected={false}
+              language={language}
+              dict={dict}
+              projectById={projectById}
+              onSelectDetail={handleToggleDetail}
+            />
+          ))}
         </div>
       )}
 

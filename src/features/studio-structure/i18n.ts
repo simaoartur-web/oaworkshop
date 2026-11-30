@@ -98,6 +98,13 @@ export interface StudioStructureDictionary {
       projectLabel: string;
     };
     showingPrefix: string;
+    viewSwitcherAria: string;
+    viewCatalogLabel: string;
+    viewCompactLabel: string;
+    openDetailCta: string;
+    closeDetailAria: string;
+    detailEyebrow: string;
+    sheetCountLabel: (count: number) => string;
     card: {
       specsLabel: string;
       originLabel: string;
@@ -265,6 +272,13 @@ const pt: StudioStructureDictionary = {
       projectLabel: 'Projecto associado',
     },
     showingPrefix: 'A mostrar',
+    viewSwitcherAria: 'Modo de apresentação da biblioteca técnica',
+    viewCatalogLabel: 'Catálogo',
+    viewCompactLabel: 'Compacta',
+    openDetailCta: 'Ficha completa',
+    closeDetailAria: 'Fechar ficha técnica detalhada',
+    detailEyebrow: 'FICHA TÉCNICA COMPLETA',
+    sheetCountLabel: (count) => (count === 1 ? '1 ficha' : `${count} fichas`),
     card: {
       specsLabel: 'Especificação técnica',
       originLabel: 'Origem / Clima',
@@ -436,6 +450,13 @@ const en: StudioStructureDictionary = {
       projectLabel: 'Linked project',
     },
     showingPrefix: 'Showing',
+    viewSwitcherAria: 'Technical library presentation mode',
+    viewCatalogLabel: 'Catalog',
+    viewCompactLabel: 'Compact',
+    openDetailCta: 'Full sheet',
+    closeDetailAria: 'Close detailed technical sheet',
+    detailEyebrow: 'FULL TECHNICAL SHEET',
+    sheetCountLabel: (count) => (count === 1 ? '1 sheet' : `${count} sheets`),
     card: {
       specsLabel: 'Technical specification',
       originLabel: 'Origin / Climate',
