@@ -211,16 +211,18 @@ export const pt = {
     settings: {
       pageTitle: 'O+A Workspace — Definições e Preferências (Demo)',
       eyebrow: 'PRANCHA 11 · PREFERÊNCIAS DA SESSÃO DEMO',
-      heading: 'Configuração local do ambiente demonstrativo.',
+      heading: 'Configuração local do ambiente demonstrativo',
       description:
         'Alterações aplicadas de imediato neste navegador. Não existem permissões reais de administrador nem persistência remota.',
       interfaceSection: 'Comportamento da Interface',
       languageTitle: 'Idioma editorial',
       languageDesc:
-        'Alterna textos, etiquetas técnicas e formatos de data entre Português e Inglês.',
+        'Sincronizado com o alternador PT | EN do cabeçalho. Aplica textos e formatos de data.',
       welcomeToggleTitle: 'Saltar caderno /welcome após entrar',
       welcomeToggleDesc:
         'Abre directamente /workspace em autenticações subsequentes.',
+      welcomeToggleOn: 'Activo',
+      welcomeToggleOff: 'Inactivo',
       motionTitle: 'Movimento reduzido',
       motionDesc:
         'Substitui transições espaciais por feedback imediato, complementando a preferência do sistema.',
@@ -230,9 +232,11 @@ export const pt = {
       railDesc: 'Define a largura inicial da barra lateral de navegação em écrans largos.',
       railExpandedBtn: 'Expandida (264px)',
       railCompactBtn: 'Compacta (72px)',
-      storageAuditTitle: 'Diagnóstico de Armazenamento Local',
+      storageAuditTitle: 'Diagnóstico técnico local',
+      storageKeysCountSuffix: 'chaves locais',
       storageZeroPassword:
         'Invariante activa: zero palavras-passe armazenadas em localStorage.',
+      storageResetTitle: 'Sessão e reposição de dados demonstrativos',
       storageResetScopeNote:
         'A reposição global limpa a sessão, preferências de interface, notificações, prancha lateral e estados locais do Studio Desk.',
       activeStorageKeysLabel: 'Chaves locais em utilização',

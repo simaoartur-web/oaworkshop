@@ -187,7 +187,11 @@ describe('Phase 02A — Workspace Shell Architecture, Search, Notifications & Na
     expect(
       await screen.findByRole('heading', { name: 'Departamentos' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Urbanismo e Território/i)).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId('departments-directory')).getByText(
+        /Urbanismo e Território/i,
+      ),
+    ).toBeInTheDocument();
 
     await user.click(
       screen.getAllByRole('link', { name: /Definições/i })[0],
@@ -384,5 +388,40 @@ describe('Phase 02A — Workspace Shell Architecture, Search, Notifications & Na
     expect(
       within(dialog).queryByText(/Abrir no Studio Desk/i),
     ).not.toBeInTheDocument();
+  });
+
+  it('08-5-STRUCTURE-01 (R-11): renders Settings H1 without trailing period, accessible role="switch" for skip /welcome, and collapsible <details> diagnostics separate from destructive reset', async () => {
+    const user = userEvent.setup();
+    seedDemoSession(0);
+    renderWorkspaceShellApp('/workspace/settings');
+
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Configuração local do ambiente demonstrativo',
+    });
+    expect(heading.textContent?.endsWith('.')).toBe(false);
+
+    // Skip /welcome uses accessible role="switch" instead of isolated checkbox
+    const skipSwitch = screen.getByRole('switch', {
+      name: /Saltar caderno \/welcome após entrar/i,
+    });
+    expect(skipSwitch).toHaveAttribute('aria-checked', 'false');
+    await user.click(skipSwitch);
+    expect(skipSwitch).toHaveAttribute('aria-checked', 'true');
+
+    // Technical oa_workspace_*_v1 keys are collapsed inside <details> by default
+    const diagnostics = screen.getByTestId(
+      'settings-technical-diagnostics',
+    ) as HTMLDetailsElement;
+    expect(diagnostics.tagName).toBe('DETAILS');
+    expect(diagnostics.open).toBe(false);
+    expect(within(diagnostics).getByText(/Diagnóstico técnico local/i)).toBeInTheDocument();
+
+    // Destructive demo reset zone is clearly separated from technical diagnostics
+    const sessionActions = screen.getByTestId('settings-session-actions');
+    expect(
+      within(sessionActions).getByRole('button', { name: /Repor dados demo/i }),
+    ).toBeInTheDocument();
+    expect(diagnostics.contains(sessionActions)).toBe(false);
   });
 });
