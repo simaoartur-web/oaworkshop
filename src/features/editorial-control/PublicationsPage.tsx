@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowUpRight, Eye, Lock } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, ChevronUp, Eye, Lock, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useWorkspaceSession } from '../../app/WorkspaceSessionContext';
@@ -12,7 +12,10 @@ import {
   FilterBar,
 } from '../../design-system/FilterBar';
 import { pickLocalized } from '../../locales';
-import { formatStudioBaseLabel } from '../../utils/editorialFormatting';
+import {
+  formatEditorialDate,
+  formatStudioBaseLabel,
+} from '../../utils/editorialFormatting';
 import { EDITORIAL_CONTROL_I18N } from './i18n';
 import { PublicationPreviewDialog } from './PublicationPreviewDialog';
 import { useEditorialControl } from './useEditorialControl';
@@ -66,6 +69,9 @@ export function PublicationsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [notesByProjectId, setNotesByProjectId] = useState<
     Record<string, string>
+  >({});
+  const [expandedNoteByProjectId, setExpandedNoteByProjectId] = useState<
+    Record<string, boolean>
   >({});
   const [actionError, setActionError] = useState<string | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
@@ -177,6 +183,7 @@ export function PublicationsPage() {
         return;
       }
       setNotesByProjectId((prev) => ({ ...prev, [projectId]: '' }));
+      setExpandedNoteByProjectId((prev) => ({ ...prev, [projectId]: false }));
       setLiveAnnouncement(dict.publications.transitionAnnouncement);
     } catch (error) {
       const message =
@@ -353,13 +360,15 @@ export function PublicationsPage() {
           {filteredItems.map((item) => {
             const projId = item.canonicalRecord.identity.id;
             const dept = DEPARTMENTS[item.canonicalRecord.classification.departmentId];
+            const isNoteExpanded = Boolean(expandedNoteByProjectId[projId]);
+            const hasDraftNote = Boolean(notesByProjectId[projId]?.trim());
             return (
               <article
                 key={projId}
                 data-testid={`publication-item-${projId}`}
-                className="border border-white/12 bg-[#111111] p-5 space-y-4"
+                className="border border-white/12 bg-[#111111] p-4 sm:p-5 space-y-3.5"
               >
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5">
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
                       <span className="text-[#CE826D] font-semibold">
@@ -384,7 +393,10 @@ export function PublicationsPage() {
                             : item.publicationStatus === 'requested' ||
                                 item.publicationStatus === 'approved'
                               ? 'border-[#CE826D]/60 bg-[#1D1513] text-[#F5D2C8]'
-                              : 'border-white/16 bg-[#181818] text-[#E0E0E0]'
+                              : item.publicationStatus === 'rejected' ||
+                                  item.publicationStatus === 'unpublished'
+                                ? 'border-white/22 bg-[#1A1A1A] text-[#D8D8D8]'
+                                : 'border-white/14 bg-[#161616] text-[#CFCFCF]'
                         }`}
                       >
                         {item.publicationStatus === 'private' && (
@@ -401,7 +413,7 @@ export function PublicationsPage() {
                       )}
                     </div>
 
-                    <h2 className="text-lg sm:text-xl font-light text-white">
+                    <h2 className="text-lg sm:text-xl font-light text-white leading-snug">
                       {pickLocalized(item.canonicalRecord.editorial.title, language)}
                     </h2>
                     <p className="text-xs sm:text-sm text-[#BDBDBD] leading-relaxed max-w-3xl">
@@ -429,7 +441,7 @@ export function PublicationsPage() {
                 </div>
 
                 {/* Latest Editorial Audit Summary */}
-                <div className="border border-white/10 bg-[#0D0D0D] px-4 py-3 text-xs space-y-1">
+                <div className="border border-white/10 bg-[#0D0D0D] px-3.5 py-2.5 text-xs space-y-1">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
                     <span className="text-[#CE826D]">
                       {dict.publications.card.lastDecisionLabel}
@@ -445,7 +457,10 @@ export function PublicationsPage() {
                       </span>{' '}
                       ·{' '}
                       <span className="font-mono text-[#BDBDBD]">
-                        {item.lastAuditEntry.timestampIso.slice(0, 10)}
+                        {formatEditorialDate(
+                          item.lastAuditEntry.timestampIso.slice(0, 10),
+                          language,
+                        )}
                       </span>{' '}
                       — {pickLocalized(item.lastAuditEntry.note, language)}
                     </p>
@@ -456,57 +471,98 @@ export function PublicationsPage() {
                   )}
                 </div>
 
-                {/* Optional Note + Valid Editorial Transitions */}
+                {/* Contextual Optional Note + Valid Editorial Transitions */}
                 <div className="pt-3 oa-hairline-t space-y-3">
-                  <div>
-                    <label
-                      htmlFor={`pub-note-${projId}`}
-                      className="block text-[11px] uppercase tracking-[0.14em] text-[#BDBDBD] mb-1"
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div
+                      role="group"
+                      aria-label={dict.publications.card.actionsLabel}
+                      className="flex flex-wrap items-center gap-2"
                     >
-                      {dict.publications.card.noteLabel}
-                    </label>
-                    <input
-                      id={`pub-note-${projId}`}
-                      type="text"
-                      maxLength={PUBLICATIONS_LIMITS.MAX_NOTE_LENGTH}
-                      value={notesByProjectId[projId] ?? ''}
-                      onChange={(e) =>
-                        setNotesByProjectId((prev) => ({
+                      {item.allowedNextStatuses.map((nextStatus) => {
+                        const isPrimary =
+                          nextStatus === 'requested' ||
+                          nextStatus === 'approved' ||
+                          nextStatus === 'published-demo';
+                        return (
+                          <button
+                            key={nextStatus}
+                            type="button"
+                            onClick={() => handleTransition(projId, nextStatus)}
+                            className={`min-h-[44px] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
+                              isPrimary
+                                ? 'border-[#A65D4A] bg-[#A65D4A] hover:bg-[#B86B57] text-white'
+                                : 'border-white/18 bg-[#161616] hover:border-white/40 text-[#E0E0E0] hover:text-white'
+                            }`}
+                          >
+                            {dict.publicationActions[nextStatus]}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      data-testid={`pub-note-toggle-${projId}`}
+                      aria-expanded={isNoteExpanded}
+                      aria-controls={`pub-note-panel-${projId}`}
+                      onClick={() =>
+                        setExpandedNoteByProjectId((prev) => ({
                           ...prev,
-                          [projId]: e.target.value,
+                          [projId]: !prev[projId],
                         }))
                       }
-                      placeholder={dict.publications.card.notePlaceholder}
-                      className="w-full min-h-[44px] px-3 bg-[#0B0B0B] border border-white/16 text-xs sm:text-sm text-white placeholder:text-[#9E9E9E] focus:border-[#A65D4A] focus:outline-none"
-                    />
+                      className={`min-h-[44px] px-3 py-2 border text-[11px] font-mono uppercase tracking-[0.14em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        isNoteExpanded || hasDraftNote
+                          ? 'border-[#CE826D]/60 bg-[#1D1513] text-[#F5D2C8]'
+                          : 'border-white/14 bg-[#0D0D0D] hover:border-white/35 text-[#CFCFCF] hover:text-white'
+                      }`}
+                    >
+                      {isNoteExpanded ? (
+                        <ChevronUp size={13} strokeWidth={1.6} aria-hidden="true" />
+                      ) : (
+                        <Plus size={13} strokeWidth={1.6} aria-hidden="true" />
+                      )}
+                      <span>
+                        {isNoteExpanded
+                          ? dict.publications.card.hideNoteToggle
+                          : dict.publications.card.addNoteToggle}
+                      </span>
+                      {!isNoteExpanded && hasDraftNote && (
+                        <span className="ml-1 px-1.5 py-0.5 bg-[#A65D4A]/25 text-white text-[10px]">
+                          {dict.publications.card.noteReadyBadge}
+                        </span>
+                      )}
+                    </button>
                   </div>
 
-                  <div
-                    role="group"
-                    aria-label={dict.publications.card.actionsLabel}
-                    className="flex flex-wrap items-center gap-2"
-                  >
-                    {item.allowedNextStatuses.map((nextStatus) => {
-                      const isPrimary =
-                        nextStatus === 'requested' ||
-                        nextStatus === 'approved' ||
-                        nextStatus === 'published-demo';
-                      return (
-                        <button
-                          key={nextStatus}
-                          type="button"
-                          onClick={() => handleTransition(projId, nextStatus)}
-                          className={`min-h-[44px] px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
-                            isPrimary
-                              ? 'border-[#A65D4A] bg-[#A65D4A] hover:bg-[#B86B57] text-white'
-                              : 'border-white/18 bg-[#161616] hover:border-white/40 text-[#E0E0E0] hover:text-white'
-                          }`}
-                        >
-                          {dict.publicationActions[nextStatus]}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {isNoteExpanded && (
+                    <div
+                      id={`pub-note-panel-${projId}`}
+                      className="border border-white/10 bg-[#0B0B0B] p-3 space-y-1.5"
+                    >
+                      <label
+                        htmlFor={`pub-note-${projId}`}
+                        className="block text-[11px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]"
+                      >
+                        {dict.publications.card.noteLabel}
+                      </label>
+                      <input
+                        id={`pub-note-${projId}`}
+                        type="text"
+                        maxLength={PUBLICATIONS_LIMITS.MAX_NOTE_LENGTH}
+                        value={notesByProjectId[projId] ?? ''}
+                        onChange={(e) =>
+                          setNotesByProjectId((prev) => ({
+                            ...prev,
+                            [projId]: e.target.value,
+                          }))
+                        }
+                        placeholder={dict.publications.card.notePlaceholder}
+                        className="w-full min-h-[44px] px-3 bg-[#111111] border border-white/16 text-xs sm:text-sm text-white placeholder:text-[#9E9E9E] focus:border-[#A65D4A] focus:outline-none"
+                      />
+                    </div>
+                  )}
                 </div>
               </article>
             );

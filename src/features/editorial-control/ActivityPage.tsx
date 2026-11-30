@@ -297,92 +297,129 @@ export function ActivityPage() {
         </section>
       ) : (
         <div data-testid="activity-timeline" className="space-y-5">
-          {groupedByDate.map((group) => (
-            <section
-              key={group.dateIso}
-              className="border border-white/12 bg-[#0D0D0D] p-4 sm:p-5 space-y-4"
-            >
-              <div className="pb-2.5 oa-hairline-b flex items-center justify-between gap-2">
-                <h2 className="text-sm font-mono font-semibold uppercase tracking-[0.16em] text-[#CE826D] tabular-nums">
-                  {formatEditorialDate(group.dateIso, language)}
-                </h2>
-                <span className="text-xs font-mono text-[#BDBDBD] tabular-nums">
-                  {dict.activity.eventsCountLabel(group.events.length)}
-                </span>
-              </div>
+          {groupedByDate.map((group) => {
+            const domainCounts = group.events.reduce<
+              Partial<Record<ActivityDomain, number>>
+            >((acc, ev) => {
+              acc[ev.domain] = (acc[ev.domain] ?? 0) + 1;
+              return acc;
+            }, {});
 
-              <ol className="divide-y divide-white/10">
-                {group.events.map((event) => {
-                  const dept = DEPARTMENTS[event.departmentId];
-                  return (
-                    <li
-                      key={event.id}
-                      data-testid={`activity-event-${event.id}`}
-                      className="py-3.5 first:pt-0 last:pb-0 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
-                    >
-                      <div className="space-y-1 min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
-                          <span className="px-2 py-0.5 border border-white/16 bg-[#181818] text-[#CE826D]">
-                            {dict.activityDomains[event.domain]}
+            return (
+              <section
+                key={group.dateIso}
+                data-testid={`activity-date-group-${group.dateIso}`}
+                className="border border-white/12 bg-[#0D0D0D] p-4 sm:p-5 space-y-4"
+              >
+                <div className="pb-3 oa-hairline-b flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-sm font-mono font-semibold uppercase tracking-[0.16em] text-[#CE826D] tabular-nums">
+                      {formatEditorialDate(group.dateIso, language)}
+                    </h2>
+                    <span className="px-2 py-0.5 border border-white/14 bg-[#161616] text-[11px] font-mono text-[#E0E0E0] tabular-nums">
+                      {dict.activity.eventsCountLabel(group.events.length)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.13em]">
+                    {ALL_DOMAINS.filter((d) => (domainCounts[d] ?? 0) > 0).map(
+                      (domainKey) => (
+                        <span
+                          key={domainKey}
+                          className="px-2 py-0.5 border border-white/10 bg-[#141414] text-[#BDBDBD] tabular-nums"
+                        >
+                          {dict.activityDomains[domainKey]} ·{' '}
+                          <span className="text-white">
+                            {domainCounts[domainKey]}
                           </span>
-                          <span className="text-white font-semibold">
-                            {event.code}
-                          </span>
-                          <span aria-hidden="true" className="text-white/25">
-                            ·
-                          </span>
-                          <Link
-                            to={`/workspace/departments?dept=${event.departmentId}`}
-                            className="text-[#BDBDBD] hover:text-white underline underline-offset-4 decoration-white/20"
-                          >
-                            {dept ? dept.code : event.departmentId}
-                          </Link>
-                          <span aria-hidden="true" className="text-white/25">
-                            ·
-                          </span>
-                          <Link
-                            to={`/workspace/team?member=${event.actorUserId}`}
-                            className="text-[#E0E0E0] hover:text-white underline underline-offset-4 decoration-white/20"
-                          >
-                            {event.actorName}
-                          </Link>
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
+
+                <ol className="divide-y divide-white/10">
+                  {group.events.map((event) => {
+                    const dept = DEPARTMENTS[event.departmentId];
+                    return (
+                      <li
+                        key={event.id}
+                        data-testid={`activity-event-${event.id}`}
+                        className="py-3.5 first:pt-0 last:pb-0 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
+                            <span
+                              className={`px-2 py-0.5 border ${
+                                event.domain === 'publication'
+                                  ? 'border-[#A65D4A]/60 bg-[#1D1513] text-[#F5D2C8]'
+                                  : 'border-white/16 bg-[#181818] text-[#CE826D]'
+                              }`}
+                            >
+                              {dict.activityDomains[event.domain]}
+                            </span>
+                            <span className="text-white font-semibold">
+                              {event.code}
+                            </span>
+                            <span aria-hidden="true" className="text-white/25">
+                              ·
+                            </span>
+                            <Link
+                              to={`/workspace/departments?dept=${event.departmentId}`}
+                              className="text-[#BDBDBD] hover:text-white underline underline-offset-4 decoration-white/20"
+                            >
+                              {dept ? dept.code : event.departmentId}
+                            </Link>
+                            <span aria-hidden="true" className="text-white/25">
+                              ·
+                            </span>
+                            <Link
+                              to={`/workspace/team?member=${event.actorUserId}`}
+                              className="text-[#E0E0E0] hover:text-white underline underline-offset-4 decoration-white/20"
+                            >
+                              {event.actorName}
+                            </Link>
+                          </div>
+
+                          <p className="text-sm font-medium text-white">
+                            {pickLocalized(event.title, language)}
+                          </p>
+                          <p className="text-xs text-[#BDBDBD] leading-relaxed max-w-3xl">
+                            {pickLocalized(event.summary, language)}
+                          </p>
                         </div>
 
-                        <p className="text-sm font-medium text-white">
-                          {pickLocalized(event.title, language)}
-                        </p>
-                        <p className="text-xs text-[#BDBDBD] leading-relaxed max-w-3xl">
-                          {pickLocalized(event.summary, language)}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        <Link
-                          to={event.targetRoute}
-                          className="min-h-[40px] px-3 py-1.5 border border-white/18 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-medium uppercase tracking-[0.13em] text-white inline-flex items-center gap-1.5 transition-colors"
-                        >
-                          <span>{dict.common.openReference}</span>
-                          <ArrowUpRight
-                            size={13}
-                            strokeWidth={1.6}
-                            aria-hidden="true"
-                          />
-                        </Link>
-                        {event.projectId && event.domain !== 'publication' && (
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <Link
-                            to={`/workspace/publications?project=${event.projectId}`}
-                            className="min-h-[40px] px-3 py-1.5 border border-white/12 bg-transparent hover:border-white/35 text-[11px] uppercase tracking-[0.13em] text-[#BDBDBD] hover:text-white inline-flex items-center gap-1 transition-colors"
+                            to={event.targetRoute}
+                            className="min-h-[44px] px-3 py-2 border border-white/18 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-medium uppercase tracking-[0.13em] text-white inline-flex items-center gap-1.5 transition-colors"
                           >
-                            <span>{dict.activity.openPublicationsLink}</span>
+                            <span>{dict.common.openReference}</span>
+                            <ArrowUpRight
+                              size={13}
+                              strokeWidth={1.6}
+                              aria-hidden="true"
+                            />
                           </Link>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-          ))}
+                          {event.domain === 'publication' && (
+                            <Link
+                              to={
+                                event.projectId
+                                  ? `/workspace/publications?project=${event.projectId}`
+                                  : '/workspace/publications'
+                              }
+                              className="min-h-[44px] px-3 py-2 border border-[#A65D4A]/50 bg-[#1D1513] hover:border-[#A65D4A] text-[11px] uppercase tracking-[0.13em] text-[#F5D2C8] hover:text-white inline-flex items-center gap-1 transition-colors"
+                            >
+                              <span>{dict.activity.openPublicationsLink}</span>
+                            </Link>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            );
+          })}
         </div>
       )}
     </div>
