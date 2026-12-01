@@ -303,52 +303,7 @@ export function TeamPage() {
           </button>
         </section>
       ) : (
-        <div className="space-y-4">
-          {/* Quick Collaborator Selector + Jump-to-Profile bar for Tablet (768px) & Mobile (< lg) */}
-          {selectedProfile && (
-            <div
-              data-testid="team-quick-bar"
-              className="lg:hidden border border-white/14 bg-[#121212] p-3 flex flex-col sm:flex-row sm:items-end gap-3"
-            >
-              <div className="flex-1 min-w-0">
-                <label
-                  htmlFor="team-quick-select"
-                  className="block text-[10px] font-mono uppercase tracking-[0.16em] text-[#BDBDBD] mb-1.5"
-                >
-                  {language === 'pt'
-                    ? 'Colaborador seleccionado'
-                    : 'Selected collaborator'}
-                </label>
-                <select
-                  id="team-quick-select"
-                  value={selectedProfile.user.id}
-                  onChange={(event) =>
-                    handleSelectMember(event.target.value, true)
-                  }
-                  className="w-full h-11 min-h-[44px] bg-[#0B0B0B] border border-white/16 px-3 text-xs sm:text-sm text-white focus:border-[#A65D4A] focus:outline-none"
-                >
-                  {filteredMembers.map((profile) => (
-                    <option key={profile.user.id} value={profile.user.id}>
-                      {profile.user.code} · {profile.user.name} (
-                      {profile.allRelatedProjects.length}P ·{' '}
-                      {profile.assignedTasks.length}T)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <a
-                href="#team-member-detail"
-                className="h-11 min-h-[44px] px-3.5 border border-white/18 bg-[#181311] hover:border-[#A65D4A] text-xs font-medium uppercase tracking-[0.14em] text-white inline-flex items-center justify-center gap-1.5 transition-colors shrink-0"
-              >
-                <span>
-                  {language === 'pt' ? 'Ver ficha' : 'Jump to profile'}
-                </span>
-                <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
-              </a>
-            </div>
-          )}
-
+        <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* 5-col Directory (2-col compact on sm/md to reduce vertical expansion) */}
             <section
@@ -650,6 +605,53 @@ export function TeamPage() {
             </section>
           )}
           </div>
+
+          {/* Quick Collaborator Selector + Jump-to-Profile bar for Tablet (768px) & Mobile (< lg).
+              Placed after the main grid in DOM order with order-first so 1440px desktop text queries
+              resolve to the visible directory before the hidden <select> options. */}
+          {selectedProfile && (
+            <div
+              data-testid="team-quick-bar"
+              className="order-first lg:hidden border border-white/14 bg-[#121212] p-3 flex flex-col sm:flex-row sm:items-end gap-3"
+            >
+              <div className="flex-1 min-w-0">
+                <label
+                  htmlFor="team-quick-select"
+                  className="block text-[10px] font-mono uppercase tracking-[0.16em] text-[#BDBDBD] mb-1.5"
+                >
+                  {language === 'pt'
+                    ? 'Colaborador seleccionado'
+                    : 'Selected collaborator'}
+                </label>
+                <select
+                  id="team-quick-select"
+                  value={selectedProfile.user.id}
+                  onChange={(event) =>
+                    handleSelectMember(event.target.value, true)
+                  }
+                  className="w-full h-11 min-h-[44px] bg-[#0B0B0B] border border-white/16 px-3 text-xs sm:text-sm text-white focus:border-[#A65D4A] focus:outline-none"
+                >
+                  {filteredMembers.map((profile) => (
+                    <option key={profile.user.id} value={profile.user.id}>
+                      {profile.user.code} · {profile.user.name} (
+                      {profile.allRelatedProjects.length}P ·{' '}
+                      {profile.assignedTasks.length}T)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <a
+                href="#team-member-detail"
+                className="h-11 min-h-[44px] px-3.5 border border-white/18 bg-[#181311] hover:border-[#A65D4A] text-xs font-medium uppercase tracking-[0.14em] text-white inline-flex items-center justify-center gap-1.5 transition-colors shrink-0"
+              >
+                <span>
+                  {language === 'pt' ? 'Ver ficha' : 'Jump to profile'}
+                </span>
+                <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
+              </a>
+            </div>
+          )}
         </div>
       )}
     </div>
