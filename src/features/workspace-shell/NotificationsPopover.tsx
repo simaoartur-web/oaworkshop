@@ -154,7 +154,7 @@ export function NotificationsPopover({
               <button
                 type="button"
                 onClick={handleMarkAll}
-                className="min-h-[36px] px-2.5 py-1 border border-white/14 bg-[#181818] hover:border-[#A65D4A] text-[11px] font-medium uppercase tracking-[0.14em] text-[#E0E0E0] hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 py-2 border border-white/14 bg-[#181818] hover:border-[#A65D4A] text-[11px] font-medium uppercase tracking-[0.14em] text-[#E0E0E0] hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
               >
                 <CheckCheck size={13} strokeWidth={1.4} aria-hidden="true" />
                 <span>{t.shell.notifications.markAllRead}</span>
@@ -215,13 +215,13 @@ export function NotificationsPopover({
                         <button
                           type="button"
                           onClick={() => handleMarkSingle(item.id)}
-                          className="min-h-[36px] px-2.5 border border-white/16 bg-[#111111] hover:border-[#A65D4A] text-[11px] uppercase tracking-[0.12em] text-[#E6E6E6] hover:text-white inline-flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer"
+                          className="min-h-[44px] px-3 border border-white/16 bg-[#111111] hover:border-[#A65D4A] text-[11px] uppercase tracking-[0.12em] text-[#E6E6E6] hover:text-white inline-flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer"
                         >
                           <Check size={12} strokeWidth={1.6} aria-hidden="true" />
                           <span>{t.shell.notifications.markOneRead}</span>
                         </button>
                       ) : (
-                        <span className="text-[11px] uppercase tracking-[0.12em] text-[#B0B0B0] whitespace-nowrap">
+                        <span className="min-h-[44px] inline-flex items-center text-[11px] uppercase tracking-[0.12em] text-[#B0B0B0] whitespace-nowrap">
                           {t.shell.notifications.readLabel}
                         </span>
                       )}
@@ -235,7 +235,7 @@ export function NotificationsPopover({
                           item.title,
                           language,
                         )}`}
-                        className={`min-h-[36px] px-2.5 border text-[11px] uppercase tracking-[0.12em] inline-flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`min-h-[44px] px-3 border text-[11px] uppercase tracking-[0.12em] inline-flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                           item.isFutureModuleDemo
                             ? 'border-dashed border-white/24 bg-[#161616] text-[#D0D0D0] hover:text-white hover:border-white/45'
                             : 'border-white/16 bg-transparent hover:border-white/40 text-[#D0D0D0] hover:text-white'

@@ -644,11 +644,20 @@ describe('Phase 04 · Integrated 3D Model Engine + Real WebGL Viewer (Agents A+B
       screen.queryByRole('button', { name: /Catálogo de projectos/i }),
     ).not.toBeInTheDocument();
 
-    // 2. Floating compact controls anchored on the mounted stage
+    // 2. Floating compact controls anchored on the mounted stage — wrap cleanly without forced horizontal scroll, keeping Immersive Mode immediately accessible
     expect(screen.getByTestId('model-viewer-controls')).toHaveAttribute(
       'data-floating',
       'true',
     );
+    const floatingToolbar = screen.getByTestId('model-viewer-toolbar');
+    expect(floatingToolbar.className).toContain('flex-wrap');
+    expect(floatingToolbar.className).not.toContain('overflow-x-auto');
+    expect(floatingToolbar.className).not.toContain('flex-nowrap');
+    const floatingImmersiveBtn = screen.getByTestId(
+      'model-viewer-immersive-toggle',
+    );
+    expect(floatingImmersiveBtn).toBeVisible();
+    expect(floatingImmersiveBtn).toHaveAttribute('aria-pressed', 'false');
 
     // 3. Collapsible Inspector panel (aria-expanded true -> false -> true)
     const inspectorToggle = screen.getByTestId('model-viewer-inspector-toggle');
