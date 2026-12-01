@@ -441,7 +441,6 @@
 .team-avatar-image--cutout {
     opacity: 1;
     transform-origin: bottom center;
-    filter: grayscale(1) contrast(1.06);
     transition: transform 240ms ease;
 }
 
@@ -592,6 +591,18 @@
     padding: 0.9rem 0 0;
     margin-bottom: 1.75rem;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 639px) {
+    .team-box-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+
+    .team-box-header .team-subheading-line {
+        display: none;
+    }
 }
 
 @media (min-width: 768px) {

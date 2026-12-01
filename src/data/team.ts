@@ -77,5 +77,5 @@ export const TEAM_MEMBERS: readonly TeamMember[] = [
     { id: 'leticia-muguambe', name: 'Letícia Muguambe', leadership: false, role: 'geographer', category: 'geography', image: null, bio: null, timeline: null, links: [] },
     { id: 'maxime-zabrodin', name: 'Maxime Zabrodin', leadership: false, role: 'seniorArchitect', category: 'architecture', image: null, bio: null, timeline: null, links: [] },
     { id: 'neide-daude', name: 'Neide Daude', leadership: false, role: 'juniorArchitectFemale', category: 'architecture', image: null, bio: null, timeline: null, links: [] },
-    { id: 'imran-jafar', name: 'Imran Jafar', leadership: false, role: 'itMarketing', category: 'itMarketing', image: null, bio: null, timeline: null, links: [] },
+    { id: 'imran-jafar', name: 'Imran Jafar', leadership: false, role: 'itMarketing', category: 'itMarketing', image: { src: '/images/team/imran-jafar.webp' }, bio: null, timeline: null, links: [] },
 ];
