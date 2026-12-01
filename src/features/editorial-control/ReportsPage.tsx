@@ -45,6 +45,14 @@ export function ReportsPage() {
     return null;
   }
 
+  const completedProjectsCount =
+    reportSnapshot.lifecycleBreakdown.find((row) => row.status === 'completed')
+      ?.count ?? 0;
+  const inFlightProjectsCount = Math.max(
+    0,
+    reportSnapshot.totals.activeProjects - completedProjectsCount,
+  );
+
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-6 text-white print:bg-white print:text-black print:p-0">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -99,53 +107,64 @@ export function ReportsPage() {
       {/* Top Derived Totals */}
       <dl
         data-testid="reports-totals-grid"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-stretch"
       >
-        <div className="border border-white/12 bg-[#141414] p-4 print:border-black/20 print:bg-transparent">
-          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD] print:text-black">
+        <div className="flex flex-col justify-between gap-2 border border-white/12 bg-[#141414] p-4 min-h-[104px] print:border-black/20 print:bg-transparent">
+          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] leading-snug text-[#BDBDBD] print:text-black">
             {dict.reports.totals.projects}
           </dt>
-          <dd className="mt-1 text-2xl font-light tabular-nums text-white print:text-black">
+          <dd className="text-2xl font-light tabular-nums leading-none text-white print:text-black">
             {reportSnapshot.totals.projectsTotal}
           </dd>
         </div>
-        <div className="border border-white/12 bg-[#141414] p-4 print:border-black/20 print:bg-transparent">
-          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#CE826D] print:text-black">
+        <div className="flex flex-col justify-between gap-2 border border-white/12 bg-[#141414] p-4 min-h-[104px] print:border-black/20 print:bg-transparent">
+          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] leading-snug text-[#CE826D] print:text-black">
             {dict.reports.totals.activeProjects}
           </dt>
-          <dd className="mt-1 text-2xl font-light tabular-nums text-white print:text-black">
-            {reportSnapshot.totals.activeProjects}
+          <dd className="space-y-1">
+            <span className="block text-2xl font-light tabular-nums leading-none text-white print:text-black">
+              {reportSnapshot.totals.activeProjects}
+            </span>
+            <span
+              data-testid="reports-active-completed-clarification"
+              className="block text-[10px] font-mono text-[#BDBDBD] leading-tight tabular-nums print:text-black/75"
+            >
+              {dict.reports.totals.activeProjectsBreakdown(
+                inFlightProjectsCount,
+                completedProjectsCount,
+              )}
+            </span>
           </dd>
         </div>
-        <div className="border border-white/12 bg-[#141414] p-4 print:border-black/20 print:bg-transparent">
-          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD] print:text-black">
+        <div className="flex flex-col justify-between gap-2 border border-white/12 bg-[#141414] p-4 min-h-[104px] print:border-black/20 print:bg-transparent">
+          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] leading-snug text-[#BDBDBD] print:text-black">
             {dict.reports.totals.tasks}
           </dt>
-          <dd className="mt-1 text-2xl font-light tabular-nums text-white print:text-black">
+          <dd className="text-2xl font-light tabular-nums leading-none text-white print:text-black">
             {reportSnapshot.totals.tasksTotal}
           </dd>
         </div>
-        <div className="border border-white/12 bg-[#141414] p-4 print:border-black/20 print:bg-transparent">
-          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD] print:text-black">
+        <div className="flex flex-col justify-between gap-2 border border-white/12 bg-[#141414] p-4 min-h-[104px] print:border-black/20 print:bg-transparent">
+          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] leading-snug text-[#BDBDBD] print:text-black">
             {dict.reports.totals.techRefs}
           </dt>
-          <dd className="mt-1 text-2xl font-light tabular-nums text-white print:text-black">
+          <dd className="text-2xl font-light tabular-nums leading-none text-white print:text-black">
             {reportSnapshot.totals.technicalReferencesTotal}
           </dd>
         </div>
-        <div className="border border-white/12 bg-[#141414] p-4 print:border-black/20 print:bg-transparent">
-          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#CE826D] print:text-black">
+        <div className="flex flex-col justify-between gap-2 border border-white/12 bg-[#141414] p-4 min-h-[104px] print:border-black/20 print:bg-transparent">
+          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] leading-snug text-[#CE826D] print:text-black">
             {dict.reports.totals.editorialQueue}
           </dt>
-          <dd className="mt-1 text-2xl font-light tabular-nums text-white print:text-black">
+          <dd className="text-2xl font-light tabular-nums leading-none text-white print:text-black">
             {reportSnapshot.totals.readyForEditorialReviewCount}
           </dd>
         </div>
-        <div className="border border-white/12 bg-[#141414] p-4 print:border-black/20 print:bg-transparent">
-          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD] print:text-black">
+        <div className="flex flex-col justify-between gap-2 border border-white/12 bg-[#141414] p-4 min-h-[104px] print:border-black/20 print:bg-transparent">
+          <dt className="text-[10px] font-mono uppercase tracking-[0.14em] leading-snug text-[#BDBDBD] print:text-black">
             {dict.reports.totals.auditEvents}
           </dt>
-          <dd className="mt-1 text-2xl font-light tabular-nums text-white print:text-black">
+          <dd className="text-2xl font-light tabular-nums leading-none text-white print:text-black">
             {reportSnapshot.totals.publicationsAuditTotal}
           </dd>
         </div>
@@ -178,7 +197,15 @@ export function ReportsPage() {
             {reportSnapshot.lifecycleBreakdown.map((row) => (
               <li key={row.status} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#E0E0E0] print:text-black">
+                  <span
+                    className={
+                      row.status === 'completed'
+                        ? 'text-[#D8D8D8] font-medium print:text-black'
+                        : row.status === 'archived'
+                          ? 'text-[#9E9E9E] print:text-black/70'
+                          : 'text-[#E0E0E0] print:text-black'
+                    }
+                  >
                     {dict.projectStatuses[row.status]}
                   </span>
                   <span className="font-mono tabular-nums text-white print:text-black">
@@ -187,7 +214,13 @@ export function ReportsPage() {
                 </div>
                 <div className="h-1.5 w-full bg-[#1C1C1C] overflow-hidden print:border print:border-black/20">
                   <div
-                    className="h-full bg-[#A65D4A]"
+                    className={`h-full ${
+                      row.status === 'completed'
+                        ? 'bg-[#8E8E8E]'
+                        : row.status === 'archived'
+                          ? 'bg-white/25'
+                          : 'bg-[#A65D4A]'
+                    }`}
                     style={{ width: `${row.percentage}%` }}
                   />
                 </div>
@@ -209,10 +242,11 @@ export function ReportsPage() {
               {dict.reports.sections.studioBaseTitle}
             </h2>
             <Link
-              to="/workspace/tasks"
+              to="/workspace/projects"
+              data-testid="reports-studio-base-projects-link"
               className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#CE826D] hover:text-white inline-flex items-center gap-1 print:hidden"
             >
-              <span>{dict.reports.viewTasksLink}</span>
+              <span>{dict.reports.viewProjectsLink}</span>
               <ArrowUpRight size={12} strokeWidth={1.6} aria-hidden="true" />
             </Link>
           </div>

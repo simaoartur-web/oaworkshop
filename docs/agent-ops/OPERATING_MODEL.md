@@ -135,3 +135,13 @@ Fonte normativa completa em `.agents/rules/50-model-governance.md` (sem duplica�
 2. **Proibições absolutas:** Nunca usar `Gemini 4 Argon`, `Orchestrator (Argon)`, encaminhamento desconhecido que possa invocar Argon, nem níveis `Extra` / `Extra High` / `xhigh` / `max`. Nunca atribuir esforço fictício a modelos de configuração fixa.
 3. **Protocolo adaptativo do Coordenador:** Antes de atribuir qualquer tarefa, o `@coordinator` classifica a complexidade/risco (**`T0`** Simples, **`T1`** Moderada, **`T2`** Complexa, **`T3`** Crítica) e regista o bloco compacto `ID | Classe T0–T3 | Risco | Modelo | Esforço (ou fixo) | Justificação breve | Alternativa permitida`. Nenhum trabalhador pode elevar esforço, trocar fornecedor ou activar Orchestrator por iniciativa própria.
 4. **Controlo e relatórios:** Não interromper execuções válidas só para trocar modelo; confirmar alterações em `swarm{action:"status"}`; registar classe, modelo e esforço (inicial e efectivo) e motivo de fallback em `docs/agent-reports/<fase>/<task-id>-<agente>.md`; sem modelo autorizado disponível, marcar **`BLOCKED`** e pedir decisão humana.
+
+---
+
+## 11. Parallel Execution Governance v1.0 & Adaptive Agent Roles
+
+Complemento normativo completo em `docs/agent-ops/PARALLEL_EXECUTION_GOVERNANCE.md` (preservando integralmente Model Governance v1.1, Git Delivery Policy v1 e os limites de autoridade humana):
+
+1. **Papéis Adaptativos por Excepção Autorizada:** Os papéis padrão da Secção 1 mantêm-se. Mediante **autorização humana expressa** e `TASK_CONTRACT` delimitado (ficheiros exclusivos + risco), `@agent-a` ou `@agent-c` podem assumir implementações limitadas numa missão específica. Quando `@agent-c` implementa, deixa de poder actuar como auditor independente do próprio código (a auditoria independente cabe a `@agent-d`). **`@agent-d` nunca modifica código de produção.** Excepções caducam no fecho da missão autorizada.
+2. **Regras de Execução Paralela:** Antes de mobilizar tracks simultâneas, o `@coordinator` constrói o **Dependency Graph (DAG)**, garante propriedade exclusiva e disjunta de ficheiros (atribuindo um único proprietário a ficheiros partilhados ou sequenciando dependências), congela contratos/interfaces, publica primeiro a preparação documental numa branch isolada e arranca todas as missões a partir do mesmo SHA descendente da baseline canónica.
+3. **Preparação QA em Paralelo:** `@agent-d` pode iniciar preparação de matriz de aceitação, evidências baseline e cenários de regressão em paralelo com as tracks de implementação, executando a validação final independente sobre o candidato integrado.

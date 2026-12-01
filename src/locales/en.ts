@@ -212,15 +212,17 @@ export const en: TranslationDictionary = {
     settings: {
       pageTitle: 'O+A Workspace — Settings & Preferences (Demo)',
       eyebrow: 'PLATE 11 · DEMO SESSION PREFERENCES',
-      heading: 'Local configuration for the demonstrative environment.',
+      heading: 'Local configuration for the demonstrative environment',
       description:
         'Changes take effect immediately in this browser. No real admin permissions or remote persistence exist.',
       interfaceSection: 'Interface Behavior',
       languageTitle: 'Editorial language',
       languageDesc:
-        'Switches copy, technical labels, and date formats between Portuguese and English.',
+        'Synced with the header PT | EN switcher. Applies copy and date formats.',
       welcomeToggleTitle: 'Skip /welcome notebook after sign-in',
       welcomeToggleDesc: 'Opens /workspace directly on subsequent logins.',
+      welcomeToggleOn: 'On',
+      welcomeToggleOff: 'Off',
       motionTitle: 'Reduced motion',
       motionDesc:
         'Replaces spatial transitions with immediate state changes, complementing OS preferences.',
@@ -230,9 +232,11 @@ export const en: TranslationDictionary = {
       railDesc: 'Sets the default width of the lateral navigation index on wide screens.',
       railExpandedBtn: 'Expanded (264px)',
       railCompactBtn: 'Compact (72px)',
-      storageAuditTitle: 'Local Storage Audit',
+      storageAuditTitle: 'Local technical diagnostics',
+      storageKeysCountSuffix: 'local keys',
       storageZeroPassword:
         'Active invariant: zero passwords stored anywhere in localStorage.',
+      storageResetTitle: 'Session & demonstrative data reset',
       storageResetScopeNote:
         'Global reset clears session, interface preferences, notifications, navigation rail, and local Studio Desk states.',
       activeStorageKeysLabel: 'Browser storage keys in use',

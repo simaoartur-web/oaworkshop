@@ -106,7 +106,11 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
 - **Nota cosmética menor registada:** A barra flutuante compacta de controlos 3D apresenta scroll horizontal interno em vista padrão (`MODO IMERSIVO` à extremidade direita); não bloqueante, registada para polimento futuro.
 
 ### Missão **08.5** — Biblioteca Técnica Visual & Refinamento Estrutural/Editorial `05`–`11` (`R-09`, `R-10`, `R-11`, `R-14`)
-- **Branches:** `codex/f085-structure-editorial-agent-b` (`@agent-b`, `T2`) → `codex/f085-qa-agent-d` (`@agent-d`, `T1`) → `codex/f085-integration-candidate` → PR para `codex/f02-integration-preview`
+- **Distribuição paralela autorizada (Parallel Execution Governance v1.0 — excepção limitada à Fase 08.5; requisitos funcionais e critérios inalterados):**
+  - `08-5-STRUCTURE-01` (`@agent-a`, excepção UI limitada, `T2`, `codex/f085-structure-agent-a`): `R-09` (`DepartmentsPage.tsx`, `TeamPage.tsx`) e `R-11` (`WorkspaceSettingsPage.tsx`, `src/locales/{pt,en}.ts`, `src/test/studioStructureExperience.test.tsx`, `src/test/workspaceShell.test.tsx`) — sem tocar em `src/features/studio-structure/i18n.ts`;
+  - `08-5-LIBRARY-01` (`@agent-b`, papel padrão FE/UX, `T2`, `codex/f085-library-agent-b`): `R-14` (`TechnicalLibraryPage.tsx`, `TechnicalReferenceDialog.tsx`, `src/features/studio-structure/i18n.ts` apenas chaves `library.*`, `src/test/technicalLibraryExperience.test.tsx`);
+  - `08-5-EDITORIAL-01` (`@agent-c`, excepção implementação limitada, `T2`, `codex/f085-editorial-agent-c`, não auditor do próprio código): `R-10` (`src/features/editorial-control/{PublicationsPage.tsx,ActivityPage.tsx,ReportsPage.tsx,i18n.ts}`, `src/test/editorialControlExperience.test.tsx`);
+  - `08-5-QA-01` (`@agent-d`, auditor independente read-only em `src/**`, `T1`, `codex/f085-qa-agent-d`): preparação em paralelo (matriz + baseline) e validação integrada final após merge das 3 tracks em `codex/f085-integration-candidate` → PR para `codex/f02-integration-preview`.
 - **Dependências:** Missões **08.2** e **08.3** integradas no preview
 - **Entregáveis:**
   - `05 Departamentos` e `06 Equipa` sem clipping (`COLABORADORES`, `CORREIO DEMO`) e sub-painéis equilibrados;

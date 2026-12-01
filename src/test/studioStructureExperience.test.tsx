@@ -347,4 +347,40 @@ describe('Phase 05 · Module 2 — DepartmentsPage, TeamPage & TechnicalLibraryP
       ).length,
     ).toBeGreaterThanOrEqual(8);
   });
+
+  it('08-5-STRUCTURE-01 (R-09): exposes tablet quick selector + jump link on DepartmentsPage, departmental team CTA, and non-mid-word-breaking email on TeamPage', async () => {
+    const user = userEvent.setup();
+    seedDemoSession(0, 'pt');
+
+    const { unmount } = renderAppAt('/workspace/departments');
+    await screen.findByRole('heading', { name: 'Departamentos' });
+
+    // Quick bar for <lg (768px/375px) switches department and links directly to #department-detail-sheet
+    const quickBar = screen.getByTestId('departments-quick-bar');
+    const quickSelect = within(quickBar).getByLabelText(
+      /Seleccionar departamento/i,
+    ) as HTMLSelectElement;
+    expect(quickSelect.value).toBe('architecture');
+    expect(
+      within(quickBar).getByRole('link', { name: /Ir para ficha/i }),
+    ).toHaveAttribute('href', '#department-detail-sheet');
+
+    await user.selectOptions(quickSelect, 'urbanism');
+    const detailSheet = screen.getByTestId('department-detail-sheet');
+    expect(within(detailSheet).getByText('URB')).toBeInTheDocument();
+    expect(
+      within(detailSheet).getByRole('link', { name: /Equipa do departamento/i }),
+    ).toHaveAttribute('href', '/workspace/team?dept=urbanism');
+
+    unmount();
+
+    // TeamPage: Demo Email avoids break-all mid-word wrapping and marks active session
+    renderAppAt('/workspace/team');
+    await screen.findByRole('heading', { name: /Equipa do Atelier/i });
+
+    const emailEl = screen.getByTestId('team-member-email');
+    expect(emailEl.className).toContain('break-words');
+    expect(emailEl.className).not.toContain('break-all');
+    expect(screen.getByText(/Sessão activa/i)).toBeInTheDocument();
+  });
 });

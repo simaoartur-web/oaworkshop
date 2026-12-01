@@ -127,6 +127,18 @@ describe('Phase 06 — Publications, Activity & Reports Experience', () => {
     });
     expect(previewButton).toHaveFocus();
 
+    // Optional editorial note is collapsed by default behind a contextual toggle
+    expect(
+      within(oa112Card!).queryByPlaceholderText(/Registar critério de curadoria/i),
+    ).not.toBeInTheDocument();
+
+    const noteToggle = within(oa112Card!).getByRole('button', {
+      name: /Adicionar nota editorial/i,
+    });
+    expect(noteToggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(noteToggle);
+    expect(noteToggle).toHaveAttribute('aria-expanded', 'true');
+
     // Transition OA-26-112 from requested -> approved with an optional note
     const noteInput = within(oa112Card!).getByPlaceholderText(
       /Registar critério de curadoria/i,
@@ -135,6 +147,11 @@ describe('Phase 06 — Publications, Activity & Reports Experience', () => {
     await user.click(
       within(oa112Card!).getByRole('button', { name: /Aprovar editorialmente/i }),
     );
+
+    // Note panel auto-collapses after successful transition
+    expect(
+      within(oa112Card!).queryByPlaceholderText(/Registar critério de curadoria/i),
+    ).not.toBeInTheDocument();
 
     // Last decision reflects the approval note
     expect(
@@ -264,6 +281,47 @@ describe('Phase 06 — Publications, Activity & Reports Experience', () => {
       ).toHaveAttribute('aria-pressed', 'true');
     });
     expect(screen.getAllByText(/OA-26-112/).length).toBeGreaterThanOrEqual(1);
+    // Publication events display the 'Fila editorial' link
+    expect(
+      screen.getAllByRole('link', { name: /Fila editorial/i }).length,
+    ).toBeGreaterThanOrEqual(1);
+
+    // Non-publication domains must NEVER render the 'Fila editorial' button
+    await user.click(
+      within(domainGroup).getByRole('button', { name: /^Projectos$/i }),
+    );
+    await waitFor(() => {
+      expect(
+        within(domainGroup).getByRole('button', { name: /^Projectos$/i }),
+      ).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(
+      screen.queryByRole('link', { name: /Fila editorial/i }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(domainGroup).getByRole('button', { name: /^Tarefas$/i }),
+    );
+    await waitFor(() => {
+      expect(
+        within(domainGroup).getByRole('button', { name: /^Tarefas$/i }),
+      ).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(
+      screen.queryByRole('link', { name: /Fila editorial/i }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(domainGroup).getByRole('button', { name: /^Biblioteca Técnica$/i }),
+    );
+    await waitFor(() => {
+      expect(
+        within(domainGroup).getByRole('button', { name: /^Biblioteca Técnica$/i }),
+      ).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(
+      screen.queryByRole('link', { name: /Fila editorial/i }),
+    ).not.toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', { name: 'Filter Dept Research' }),
@@ -302,6 +360,18 @@ describe('Phase 06 — Publications, Activity & Reports Experience', () => {
         name: /Relatórios & Síntese Operacional/i,
       }),
     ).toBeInTheDocument();
+
+    // Active vs Completed distinction is visibly surfaced in the Activos KPI tile
+    const activeClarification = screen.getByTestId(
+      'reports-active-completed-clarification',
+    );
+    expect(activeClarification).toBeInTheDocument();
+    expect(activeClarification.textContent).toMatch(/em curso.*concluíd/i);
+
+    // Síntese por Base header link points to /workspace/projects (never /workspace/tasks)
+    const studioBaseLink = screen.getByTestId('reports-studio-base-projects-link');
+    expect(studioBaseLink).toHaveAttribute('href', '/workspace/projects');
+    expect(studioBaseLink.textContent).toMatch(/Ver projectos/i);
 
     // All 9 departments present in operational breakdown table, including ADM and RHU
     const table = screen.getByRole('table');

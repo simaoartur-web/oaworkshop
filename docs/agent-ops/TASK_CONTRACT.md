@@ -8,12 +8,16 @@
 # Task Contract — <ID-DA-MISSÃO>
 
 - **Data:** YYYY-MM-DD
-- **Fase / Ciclo:** <ex.: Fase 04.5.1 · Fecho P1>
+- **Track ID & Fase / Ciclo:** `<ex.: 08-5-STRUCTURE-01 · Fase 08.5>`
+- **Papel Autorizado nesta Missão:** `padrão` | `excepção autorizada (limitada a esta missão; referência à aprovação humana)`
 - **Tipo de Missão:** `audit` | `fix` | `feature` | `docs` | `governance`
 - **Modo de Execução:** `single-agent` | `subagent` | `swarm` | `teamwork`
 - **Repositório:** `simaoartur-web/oaworkshop` (linha O+A Workspace)
-- **Branch Base & Commit SHA:** `origin/codex/f02-integration-preview` (`<40-char-sha>`)
+- **Baseline Canónica & SHA de Arranque Comum:** `origin/codex/f02-integration-preview` (`<baseline-sha>`) · arranque comum `<common-start-sha>`
 - **Branch / Worktree de Trabalho:** `codex/<tipo>-<descrição-curta>` (`<caminho-worktree>` ou `read-only`)
+- **Dependências (DAG):** Predecessores `<none | track-id>` · Outputs `<entregáveis>` · Interfaces/Contratos Congelados `<lista>`
+- **Proprietário de Ficheiros Partilhados:** `<agente único ou integração>`
+- **Estado do Ciclo:** `READY` | `RUNNING` | `BLOCKED` | `READY_FOR_QA` | `QA_PASSED` | `FAILED` | `DONE` *(DONE segue Git Delivery Policy v1)*
 - **Classificação de Complexidade & Risco:** `T0` | `T1` | `T2` | `T3` — `<risco breve>`
 - **Modelo Escolhido & Nível de Esforço:** `<modelo real no selector>` · `<Low | Medium | High | fixo/não configurável>` *(nunca Argon, nunca Extra/xhigh/max)*
 - **Justificação da Selecção:** `<1 frase sobre capacidade, risco e custo>`
