@@ -91,6 +91,7 @@ Uma alteração material ao âmbito, riscos ou decisões invalida a aprovação 
 | 135 | EM EXECUÇÃO | `135-slideshow-autoplay-sem-playback.md` |
 | 136 | EM VALIDAÇÃO | `136-revisao-landing-oa-nov2026.md` |
 | 137 | EM VALIDAÇÃO | `137-refinamento-our-team-colaboradores.md` |
+| 138 | CONCLUÍDO | `138-retratos-reais-e-equipa-sem-fotos.md` |
 
 ## Roteiro proposto
 

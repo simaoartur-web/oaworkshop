@@ -62,15 +62,10 @@ const TeamMember = ({ member, onOpen }: Props) => {
             <TeamAvatar
                 name={member.name}
                 image={member.image}
-                variant={hasPortrait ? 'cutout' : 'frame'}
+                variant="cutout"
                 className="team-avatar--collaborator"
             />
             <div className="team-member-body team-member-body--collaborator flex w-full min-w-0 flex-1 flex-col items-start">
-                {!hasPortrait ? (
-                    <span aria-hidden="true" className="team-member-initials team-member-initials--collaborator">
-                        {initials}
-                    </span>
-                ) : null}
                 <h4 className="team-member-name team-member-name--collaborator">
                     {member.name}
                 </h4>

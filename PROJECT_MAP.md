@@ -96,7 +96,7 @@ Não existe página administrativa. Qualquer proposta para a criar exige novo pl
 
 ## Dados, idiomas e recursos
 
-Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referências tipadas de cargo/categoria/biografia, imagem opcional, ligações HTTPS confirmadas, liderança e ordem editorial. Os textos pertencem a `src/locales/pt.ts` e `src/locales/en.ts`. Não existe serviço remoto de perfis ou redes sociais.
+Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referências tipadas de cargo/categoria/biografia, imagem opcional, ligações HTTPS confirmadas, liderança e ordem editorial. Os dois membros da direcção têm retratos locais; os seis colaboradores usam `image: null` e monogramas. Os textos pertencem a `src/locales/pt.ts` e `src/locales/en.ts`. Não existe serviço remoto de perfis ou redes sociais.
 
 | Caminho | Responsabilidade | Regra de alteração |
 |---|---|---|
@@ -129,6 +129,7 @@ Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referência
 | `plans/135-slideshow-autoplay-sem-playback.md` | execução anterior da correcção do autoplay e retirada de Play/Pause |
 | `plans/136-revisao-landing-oa-nov2026.md` | revisão editorial, visual e funcional da landing page O+A (Lotes 1–3) |
 | `plans/137-refinamento-our-team-colaboradores.md` | refinamento editorial e visual da secção `Our Team` (colaboradores, 6 fotografias reais, faixa de 6 colunas em desktop) |
+| `plans/138-retratos-reais-e-equipa-sem-fotos.md` | substituição concluída dos retratos da direcção e apresentação dos colaboradores sem fotografias |
 | `prompts/` | normas e modelos de prompts |
 
 ## Publicação
