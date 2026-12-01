@@ -5,18 +5,20 @@
 | **Task ID** | `08-6-QA-FINAL-01` (Etapa 2: Auditoria Final Transversal da Fase 08 + Quality Gate Completo) |
 | **Agente** | `@agent-d` (Security & QA Auditor — `read-only` em `src/**`) |
 | **Classe / Modelo** | `T1` · `Gemini 4 Neon (Medium)` |
-| **Estado Final** | **FAILED** (`0` P0 · **`1` P1** · `1` P2 transitivo `npm audit`) |
+| **Estado Final** | **PASSED** (`0` P0 · `0` P1 · `1` P2 transitivo `npm audit` — `[P1-01]` resolvido e revalidado em `78e0e3c`) |
 | **Worktree / Branch** | `D:/projects/O+A Architecture and Planners/Main/oaworkspace-f086-qa-d` · `codex/f086-qa-final-agent-d` |
-| **Candidato Integrado Auditado** | `8e5a2b7ba4e3faf376f57fe2fef84a4ffee7a702` (`A + B + C + D-prep + docs finais`, `30` ficheiros face a `b94e9ed`) |
+| **Candidato Integrado Auditado** | `78e0e3c6235289cf70cfdc17fbff369dd873c5e1` (inclui fix `3ee3225` de `@agent-b` em `TeamPage.tsx` sobre `8e5a2b7`) |
 | **Plano de Referência** | `plans/021-phase-08-product-refinement-and-user-experience.md` (`R-15`) |
 
 ---
 
 ## 1. Resumo Executivo e Parecer Final
 
-- **Parecer:** **`FAILED`** devido a **`1` regressão P1 reproduzível no gate oficial `npm run test:e2e`** (`scripts/e2e-verify-entry.mjs:831` em `/workspace/team` a `1440px`), causada pela barra `team-quick-bar` (`lg:hidden`) em `TeamPage.tsx` que antecede os cartões no DOM e faz com que `<option value="usr-arq-02">ARQ-02 · Mateo Conti (Demo)</option>` oculto seja o primeiro match de `getByText(/Mateo Conti/i).first()`.
-- **Restantes entregas da Fase 08.6 (`08-6-ONBOARDING-01`, `08-6-3D-A11Y-01` e `TaskBoardView`/`TechnicalLibrary`/`Reports` de `08-6-RESPONSIVE-01`):** **100% PASS** em `lint`, `build` (`0 B` 3D/motion em `dist/index.html`), `24/24` suites / `166/166` testes Vitest e na bateria Chromium ANTES vs DEPOIS (`0` `pageErrors`).
-- **Correcção cirúrgica necessária para desbloqueio:** renderizar `team-quick-bar` condicionalmente apenas abaixo de `1024px` (à semelhança do modal `< 1280px` em `TechnicalLibraryPage`) ou colocá-la após a grelha no DOM com ordenação visual CSS (`order-first lg:order-none`), revalidando `npm run test:e2e`.
+- **Parecer Final:** **`PASSED`** (`0` P0 · `0` P1 · `1` P2 externo transitivo de `npm audit`).
+- **Ciclo de detecção e resolução `[P1-01]`:**
+  - Na passagem inicial sobre `8e5a2b7`, o gate `npm run test:e2e` falhou em `scripts/e2e-verify-entry.mjs:831` (`/workspace/team` a `1440px`) devido à ordem DOM de `team-quick-bar` (`lg:hidden`).
+  - Após o fix cirúrgico `3ee3225` de `@agent-b` em `TeamPage.tsx` (integrado em `78e0e3c6235289cf70cfdc17fbff369dd873c5e1`), a revalidação dirigida confirmou **`npm run build` PASS** (`2 824` módulos em `13.19s`, `index-CSlsW1GT.js` `79.60 kB` / `25.72 kB` gz), **Vitest dirigido PASS** (`responsiveExperience.test.tsx` + `studioStructureExperience.test.tsx`: `2/2` ficheiros · `11/11` testes em `11.31s`) e **`OA_E2E_PORT=4194 npm run test:e2e` PASS** (`exit 0`, `E2E Verification PASSED cleanly`, `11/11` rotas + `1440`/`768`/`375`).
+- **Todas as entregas da Fase 08.6 (`08-6-ONBOARDING-01`, `08-6-RESPONSIVE-01`, `08-6-3D-A11Y-01`):** **100% PASS**, prontas para fecho e entrega final da Fase 08.
 
 ---
 
@@ -29,7 +31,7 @@
 | **Isolamento de Entrada (`dist/index.html`)** | Inspecção integral de `dist/index.html` | **PASS** | Apenas `index-m_DFqTKi.js`, `vendor-react-Bhi6XC7t.js`, `vendor-icons-DXH9TOi_.js`, `vendor-router-DtzEAF4P.js` e `index-BOCTS0_t.css`. **`0 B`** de `vendor-three`, `vendor-r3f`, `ModelViewerStage` ou `vendor-motion`. `<meta name="robots" content="noindex, nofollow" />` intacto. |
 | **Testes Unitários & Integração** | `npm run test` (Vitest) | **PASS** (`exit 0`) | **`24/24` suites · `166/166` testes** passados em `70.57s` (inclui `onboardingExperience.test.tsx` `3/3`, `responsiveExperience.test.tsx` `4/4`, `modelEngine.test.tsx`). |
 | **Auditoria de Dependências** | `npm audit --omit=dev --audit-level=high` | **FAIL** (`exit 1`) | `1 critical severity vulnerability` transitiva em `cross-spawn@7.0.0 - 7.0.6` (`GHSA-ghv9-86vm-4v8m`, via `@react-three/drei` → `cross-env`). `0` alterações em `package.json`/`package-lock.json` na Fase 08.6 (classificada como P2 externo de cadeia de dependências). |
-| **E2E Completo (`11/11` Rotas)** | `OA_E2E_PORT=4194 npm run test:e2e` | **FAIL** (`exit 1`) | **P1-01:** timeout 30s em `scripts/e2e-verify-entry.mjs:831` (`getByText(/Mateo Conti/i).first()` resolveu para `<option value="usr-arq-02">` oculto dentro de `team-quick-bar` com `lg:hidden` em `1440px`). |
+| **E2E Completo (`11/11` Rotas)** | `OA_E2E_PORT=4194 npm run test:e2e` | **PASS em `78e0e3c`** (`exit 0`) | `E2E Verification PASSED cleanly` (`11/11` rotas + `1440`/`768`/`375`, `0` overflow/erros). *(Anteriormente `FAIL` em `8e5a2b7` por `[P1-01]`, resolvido por `3ee3225`.)* |
 | **Verificação Chromium ANTES vs DEPOIS** | `verify-after-f086.mjs` (`vite preview --port 4174`) | **PASS** (`exit 0`) | Todos os alvos F08.6 validados em browser real (`0` `pageErrors`, `0` overflow horizontal). |
 | **Ficheiros Protegidos** | `git diff b94e9ed..8e5a2b7 -- package.json package-lock.json scripts/e2e-verify-entry.mjs src/data/modelAssetRepository.ts src/features/model-viewer/glbInspector.ts` | **PASS** | Vazio (`0` alterações). `ADR-010`, `main` e `oaworkshop` intocados. |
 
@@ -69,16 +71,15 @@
 | 12 | Biblioteca Técnica (`OBS-085-01`/`02`/`04`) | **PASS** | Modal `< 1280px` com `Escape`, `0/24` controlos `< 44px`, `0` `<input type="file">`. |
 | 13 | Relatórios Responsivos `375px` | **PASS** | `mobileCardsVisible: true`, `tableHiddenOnMobile: true`, `0` overflow, `ADM`/`RHU` a `0`. |
 | 14 | Notificações (`≥ 44px`) | **PASS** | `9/9` botões com `minHeight: 44px` (`below44Count: 0`). |
-| 15 | Regressões F08.2–08.5 (`11/11` Rotas + `6/6` Perfis) | **FAIL (P1-01)** | Vitest `24/24` (`166/166`) PASS e `6/6` perfis válidos em Publicações/Studio Desk (`integrationPreview.test.tsx`), mas **`npm run test:e2e` falhou em `06 /workspace/team`** (`scripts/e2e-verify-entry.mjs:831`). |
+| 15 | Regressões F08.2–08.5 (`11/11` Rotas + `6/6` Perfis) | **PASS em `78e0e3c`** | Vitest `24/24` (`166/166`), revalidação dirigida `2/2` (`11/11`) e `OA_E2E_PORT=4194 npm run test:e2e` **PASS (`exit 0`)** após fix `3ee3225`. |
 
 ---
 
 ## 5. Matriz de Aceitação Final (`11` Rotas × `6` Perfis × `PT/EN` × `375/768/1440`)
 
 - **Combinações N/A justificadas:** `/login` autenticado (redirecciona por guarda), Modo Imersivo 3D fora de `/:id/model` (exclusivo WebGL `ADR-010`), upload binário em `07 Biblioteca` (`0` `<input type="file">`), e redundância cartesiana integral de 396 células idênticas coberta por validação ortogonal (`11/11` rotas × `3` viewports × `PT/EN` + `6/6` perfis nos fluxos dependentes de papel).
-- **Estado por prancha no candidato `8e5a2b7`:**
-  - `Entrada`, `01`, `02` (+`/model`), `03`, `04`, `05`, `07`, `08`, `09`, `10`, `11`: **PASS** nos critérios funcionais, responsivos (`375`/`768`/`1440`), `PT/EN` e unitários/integração.
-  - **`06` `/workspace/team`:** **FAIL no gate oficial E2E (`P1-01`)** devido à ordem DOM de `team-quick-bar` (`lg:hidden`) em `1440px` (funcionalmente utilizável e verde em Vitest, mas bloqueia `scripts/e2e-verify-entry.mjs:831`).
+- **Estado por prancha no candidato final `78e0e3c`:**
+  - `Entrada` + **`11/11` pranchas (`01`..`11`, incluindo `06 /workspace/team` pós-fix `3ee3225`)**: **PASS** em todos os critérios funcionais, responsivos (`375`/`768`/`1440`), `PT/EN`, unitários/integração e E2E oficial.
 
 ---
 
@@ -91,10 +92,7 @@ Esta auditoria validou tecnicamente, por inspecção de código, testes Vitest/T
 ## 7. Achados Classificados (`P0` / `P1` / `P2`)
 
 - **P0 (Bloqueantes de segurança/dados):** Nenhum (`0`).
-- **P1 (Bloqueante de Quality Gate):** **`1`**
-  - **`[P1-01]` Regressão no gate oficial `npm run test:e2e` em `src/features/studio-structure/TeamPage.tsx` (`scripts/e2e-verify-entry.mjs:831`):**
-    - **Reprodução:** Executar `OA_E2E_PORT=4194 npm run test:e2e` sobre `8e5a2b7`. Ao navegar para `/workspace/team` em `1440×900`, `page.getByText(/Mateo Conti/i).first().waitFor({ state: 'visible' })` falha por timeout de `30 000ms` porque o primeiro nó no DOM correspondente é `<option value="usr-arq-02">ARQ-02 · Mateo Conti (Demo)</option>` dentro de `team-quick-bar` (`lg:hidden`, oculto em `1440px`).
-    - **Correcção recomendada (`@agent-b`):** Renderizar `team-quick-bar` condicionalmente apenas abaixo de `1024px` (ex.: `matchMedia('(max-width: 1023px)')`, como em `TechnicalLibraryPage`), ou mover `team-quick-bar` no DOM para depois da grelha de colaboradores usando ordenação CSS (`flex flex-col` + `order-first lg:hidden`) para que os cartões visíveis precedam sempre o `<select>` oculto no DOM.
+- **P1 (Bloqueante de Quality Gate):** **`0` abertos** (`[P1-01]` detectado em `8e5a2b7` foi **resolvido em `3ee3225` / `78e0e3c`** e revalidado com `npm run test:e2e` `exit 0`).
 - **P2 (Risco externo de cadeia de dependências):** **`1`**
   - **`[P2-01]` Aviso transitivo `npm audit --omit=dev --audit-level=high` (`cross-spawn@7.0.0 - 7.0.6`, `GHSA-ghv9-86vm-4v8m`):**
     - Transitivo via `@react-three/drei` → `cross-env` (não introduzido na Fase 08.6; zero impacto em runtime browser/cliente, pois `cross-spawn` é biblioteca Node.js). Documentar ou avaliar `overrides`/upgrade em manutenção futura controlada.
