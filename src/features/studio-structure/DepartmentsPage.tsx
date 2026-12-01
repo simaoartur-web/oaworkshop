@@ -7,7 +7,7 @@ import {
   FolderKanban,
   Users,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useWorkspaceSession } from '../../app/WorkspaceSessionContext';
 import type { DepartmentId } from '../../data/types';
@@ -31,6 +31,7 @@ export function DepartmentsPage() {
   );
 
   const [manualDeptId, setManualDeptId] = useState<DepartmentId>('architecture');
+  const detailSheetRef = useRef<HTMLElement>(null);
   const selectedProfile =
     urlMatched ??
     departments.find((item) => item.department.id === manualDeptId) ??
@@ -40,7 +41,10 @@ export function DepartmentsPage() {
     document.title = dict.departments.pageTitle;
   }, [dict.departments.pageTitle]);
 
-  const handleSelectDepartment = (deptId: DepartmentId) => {
+  const handleSelectDepartment = (
+    deptId: DepartmentId,
+    scrollToSheetOnCompact = false,
+  ) => {
     setManualDeptId(deptId);
     setSearchParams(
       (prev) => {
@@ -50,6 +54,21 @@ export function DepartmentsPage() {
       },
       { replace: true },
     );
+
+    if (
+      scrollToSheetOnCompact &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 1023px)').matches
+    ) {
+      const reduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+      detailSheetRef.current?.scrollIntoView?.({
+        behavior: reduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
   };
 
   if (!currentUser || !selectedProfile) {
@@ -151,7 +170,9 @@ export function DepartmentsPage() {
                 >
                   <button
                     type="button"
-                    onClick={() => handleSelectDepartment(profile.department.id)}
+                    onClick={() =>
+                      handleSelectDepartment(profile.department.id, true)
+                    }
                     aria-pressed={isSelected}
                     data-testid={`department-item-${profile.department.id}`}
                     className={`w-full min-h-[52px] px-3.5 py-2.5 text-left border-l-[3px] transition-colors cursor-pointer ${
@@ -181,6 +202,7 @@ export function DepartmentsPage() {
 
         {/* Contextual Department Operational Sheet */}
         <section
+          ref={detailSheetRef}
           id="department-detail-sheet"
           aria-labelledby="department-detail-heading"
           data-testid="department-detail-sheet"

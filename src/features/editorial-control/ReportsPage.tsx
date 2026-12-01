@@ -319,7 +319,89 @@ export function ReportsPage() {
           </h2>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile (< md) Responsive Department Cards — eliminates 525px table overflow on 375px */}
+        <ul
+          data-testid="reports-departments-cards"
+          className="md:hidden print:hidden space-y-2.5"
+        >
+          {reportSnapshot.departmentRows.map((row) => (
+            <li
+              key={row.departmentId}
+              className="border border-white/12 bg-[#0D0D0D] p-3.5 space-y-2.5"
+            >
+              <Link
+                to={`/workspace/departments?dept=${row.departmentId}`}
+                className="min-h-[44px] flex items-center justify-between gap-2 text-xs text-white hover:text-[#CE826D] oa-hairline-b pb-2"
+              >
+                <span className="min-w-0 flex items-center gap-2">
+                  <span className="font-mono font-semibold text-[#CE826D] shrink-0">
+                    {row.departmentCode}
+                  </span>
+                  <span className="font-medium truncate">
+                    {pickLocalized(row.departmentName, language)}
+                  </span>
+                </span>
+                <ArrowUpRight
+                  size={13}
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                  className="text-[#BDBDBD] shrink-0"
+                />
+              </Link>
+
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="font-mono uppercase tracking-[0.10em] text-[#9E9E9E]">
+                    {dict.reports.table.members}
+                  </dt>
+                  <dd className="font-mono tabular-nums text-[#E0E0E0]">
+                    {row.membersCount}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="font-mono uppercase tracking-[0.10em] text-[#9E9E9E]">
+                    {dict.reports.table.projects}
+                  </dt>
+                  <dd className="font-mono tabular-nums text-[#E0E0E0]">
+                    {row.activeProjectsCount}
+                    {row.archivedProjectsCount > 0
+                      ? ` (+${row.archivedProjectsCount})`
+                      : ''}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="font-mono uppercase tracking-[0.10em] text-[#9E9E9E]">
+                    {dict.reports.table.tasks}
+                  </dt>
+                  <dd className="font-mono tabular-nums text-[#E0E0E0]">
+                    {row.pendingTasksCount}/{row.inProgressTasksCount}/
+                    {row.completedTasksCount}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="font-mono uppercase tracking-[0.10em] text-[#9E9E9E]">
+                    {dict.reports.table.techRefs}
+                  </dt>
+                  <dd className="font-mono tabular-nums text-[#E0E0E0]">
+                    {row.technicalReferencesCount}
+                  </dd>
+                </div>
+                <div className="col-span-2 flex items-center justify-between gap-2 pt-1.5 oa-hairline-t">
+                  <dt className="font-mono uppercase tracking-[0.10em] text-[#9E9E9E]">
+                    {dict.reports.table.editorial}
+                  </dt>
+                  <dd className="font-mono tabular-nums text-[#CE826D]">
+                    {row.editorialRequestedCount}/
+                    {row.editorialPublishedDemoCount}
+                  </dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+
+        {/* Tablet/Desktop (>= md) & Print Full 9-Department Operational Table */}
+        <div className="hidden md:block print:block overflow-x-auto">
           <table
             data-testid="reports-departments-table"
             className="w-full text-left border-collapse text-xs"

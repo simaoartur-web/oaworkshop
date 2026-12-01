@@ -1,9 +1,12 @@
 import { ArrowUpRight, X } from 'lucide-react';
+import { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { DEPARTMENTS } from '../../../data/fixtures';
 import type { CanonicalProjectRecord } from '../../../data/projectLibraryTypes';
 import type { TechnicalReferenceRecord } from '../../../data/studioStructureTypes';
 import type { AppLanguage } from '../../../data/types';
+import { useDialogFocusTrap } from '../../../design-system/useDialogFocusTrap';
 import { pickLocalized } from '../../../locales';
 import type { StudioStructureDictionary } from '../i18n';
 import {
@@ -16,31 +19,42 @@ interface TechnicalReferenceDetailPanelProps {
   language: AppLanguage;
   dict: StudioStructureDictionary;
   projectById: ReadonlyMap<string, CanonicalProjectRecord>;
+  mode?: 'inline' | 'modal';
   onClose: () => void;
 }
 
 /**
- * Sticky contextual Technical Specification Sheet panel (R-14).
- * Displays full structured metadata without losing the active filter/list context.
+ * Contextual Technical Specification Sheet panel (R-14 / R-15).
+ * - Desktop (>= xl): sticky inline side sheet without losing filter/list context.
+ * - Mobile / Tablet (< xl): immediate accessible modal drawer with focus trap, Escape & focus restore.
  */
 export function TechnicalReferenceDetailPanel({
   item,
   language,
   dict,
   projectById,
+  mode = 'inline',
   onClose,
 }: TechnicalReferenceDetailPanelProps) {
   const dept = DEPARTMENTS[item.departmentId];
   const categoryCode = CATEGORY_SHORT_CODE[item.category];
+  const portalRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const isModal = mode === 'modal';
 
-  return (
-    <aside
-      data-testid="technical-reference-detail-panel"
-      aria-label={pickLocalized(item.title, language)}
-      className="border border-[#A65D4A]/70 bg-[#111111] lg:sticky lg:top-6 overflow-hidden"
-    >
+  useDialogFocusTrap({
+    open: isModal,
+    containerRef: dialogRef,
+    portalRef,
+    initialFocusRef: closeButtonRef,
+    onClose,
+  });
+
+  const sheetBody = (
+    <>
       {/* Visual Plate Header */}
-      <div className="relative h-16 overflow-hidden oa-hairline-b bg-[#090909]">
+      <div className="relative h-16 overflow-hidden oa-hairline-b bg-[#090909] shrink-0">
         <TechnicalCategoryPattern
           category={item.category}
           className="absolute inset-0"
@@ -54,6 +68,7 @@ export function TechnicalReferenceDetailPanel({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label={dict.library.closeDetailAria}
@@ -65,12 +80,15 @@ export function TechnicalReferenceDetailPanel({
       </div>
 
       {/* Full Specification Content */}
-      <div className="p-5 space-y-4">
+      <div className="p-4 sm:p-5 space-y-4 overflow-y-auto">
         <div className="space-y-1.5">
           <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#CE826D]">
             {dict.library.detailEyebrow} · {dict.categories[item.category]}
           </p>
-          <h2 className="text-xl font-light text-white leading-snug">
+          <h2
+            id="tech-ref-detail-heading"
+            className="text-xl font-light text-white leading-snug"
+          >
             {pickLocalized(item.title, language)}
           </h2>
           <p className="text-xs sm:text-sm text-[#CCCCCC] leading-relaxed">
@@ -112,16 +130,16 @@ export function TechnicalReferenceDetailPanel({
           </div>
         </dl>
 
-        {/* Department & Related Projects */}
+        {/* Department & Related Projects (>= 44px touch targets) */}
         <div className="pt-3 oa-hairline-t space-y-3">
           {dept && (
-            <div className="flex items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
                 {dict.library.filters.departmentLabel}
               </span>
               <Link
                 to={`/workspace/departments?dept=${dept.id}`}
-                className="min-h-[36px] px-2.5 py-1 border border-white/16 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-mono uppercase tracking-[0.12em] text-white inline-flex items-center gap-1 transition-colors"
+                className="min-h-[44px] px-3 py-2 border border-white/16 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-mono uppercase tracking-[0.12em] text-white inline-flex items-center gap-1 transition-colors"
               >
                 <span>
                   {dept.code} · {pickLocalized(dept.name, language)}
@@ -147,7 +165,7 @@ export function TechnicalReferenceDetailPanel({
                     <Link
                       key={projId}
                       to={`/workspace/projects/${projId}`}
-                      className="min-h-[40px] px-3 py-1.5 border border-white/18 bg-[#141414] hover:border-[#A65D4A] text-xs font-mono text-white inline-flex items-center gap-1.5 transition-colors"
+                      className="min-h-[44px] px-3 py-2 border border-white/18 bg-[#141414] hover:border-[#A65D4A] text-xs font-mono text-white inline-flex items-center gap-1.5 transition-colors"
                     >
                       <span>
                         {proj
@@ -171,6 +189,46 @@ export function TechnicalReferenceDetailPanel({
           {dict.library.distinctNotice}
         </p>
       </div>
+    </>
+  );
+
+  if (isModal && typeof document !== 'undefined') {
+    return createPortal(
+      <div
+        ref={portalRef}
+        data-oa-dialog-portal="true"
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-[2px] p-0 sm:p-4"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) {
+            onClose();
+          }
+        }}
+      >
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tech-ref-detail-heading"
+          data-testid="technical-reference-detail-panel"
+          data-detail-mode="modal"
+          tabIndex={-1}
+          className="w-full sm:max-w-xl max-h-[88vh] border border-[#A65D4A]/80 bg-[#111111] flex flex-col overflow-hidden shadow-2xl"
+        >
+          {sheetBody}
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+
+  return (
+    <aside
+      data-testid="technical-reference-detail-panel"
+      data-detail-mode="inline"
+      aria-label={pickLocalized(item.title, language)}
+      className="border border-[#A65D4A]/70 bg-[#111111] xl:sticky xl:top-6 overflow-hidden"
+    >
+      {sheetBody}
     </aside>
   );
 }
