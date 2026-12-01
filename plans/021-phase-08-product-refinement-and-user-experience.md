@@ -135,6 +135,7 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
   - Validação final transversal da Fase 08 (`1440px`/`768px`/`375px`, `PT/EN`, perfis `DIR-01`..`INV-06`), atualização de `docs/DELIVERY_SUMMARY.md`, `docs/PRODUCT_SPEC.md` e `PROJECT_MAP.md`;
   - Relatórios `08-6-FE-01` e `08-6-QA-01`.
 - **Critérios de Aceitação:** `0` overflow horizontal em todas as `11/11` rotas em `375px`, `768px` e `1440px`; onboarding 100% opcional, acessível por teclado e sem bloquear o fluxo diário; `0` P0/P1; `quality-gate` + `e2e-visual` 100% PASS e autorização humana antes do merge final.
+- **Métricas reais de execução paralela (Fase 08.6):** `0` conflitos de ficheiros entre 4 tracks; duração observável: `08-6-QA-FINAL-01` Prep ~7 min (`7bf0e36`), `08-6-3D-A11Y-01` ~14 min (`824c900`), `08-6-RESPONSIVE-01` ~14 min (`79bce56`), `08-6-ONBOARDING-01` ~15 min (`f2fa620`); tempo de integração das 4 tracks: ~5 s (`1462ba2`).
 
 ---
 

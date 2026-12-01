@@ -1,10 +1,11 @@
 # Resumo de Entrega Final — O+A Workspace (Versão Demonstrativa Frontend)
 
-- **Estado do Produto:** **Versão Demonstrativa Oficialmente Encerrada (Fases 00–07)**
-- **Rotas Operacionais:** **`11/11` pranchas activas** + Entrada (`/login`, `/welcome`)
-- **Preview Integrado:** `codex/f02-integration-preview` (merge PR `#3`: `baa57258f1c3accd54ac5856b439d28363229803` · candidato `0e86ee1`)
+- **Estado do Produto:** **Frontend Demonstrativo Completo (Fases 00–07 + Refinamento Fase 08.1–08.5 integradas; Fase 08.6 em Quality Gate final para encerramento)**
+- **Rotas Operacionais:** **`11/11` pranchas activas** + Entrada (`/login`, `/welcome`) + Onboarding Interactivo Opcional (`oa_workspace_onboarding_v1`)
+- **Preview Integrado:** `codex/f02-integration-preview` (baseline `b94e9ed` ← candidato final `codex/f086-integration-candidate`)
 - **Isolamento do Website Público:** `origin/main` (`e468fe7cb043844855c529477616f6e873c45190`) e website público `oaworkshop` **100% intocados**
-- **Relatórios Fase 07:** [07-E2E-01-agent-b.md](agent-reports/phase-07/07-E2E-01-agent-b.md) · [07-QA-01-agent-d.md](agent-reports/phase-07/07-QA-01-agent-d.md)
+- **Relatórios de Referência:** Fase 07 ([07-E2E-01](agent-reports/phase-07/07-E2E-01-agent-b.md) · [07-QA-01](agent-reports/phase-07/07-QA-01-agent-d.md)) · Fase 08.6 ([08-6-ONBOARDING-01](agent-reports/phase-08/08-6-ONBOARDING-01-agent-a.md) · [08-6-RESPONSIVE-01](agent-reports/phase-08/08-6-RESPONSIVE-01-agent-b.md) · [08-6-3D-A11Y-01](agent-reports/phase-08/08-6-3D-A11Y-01-agent-c.md) · [08-6-QA-FINAL-01](agent-reports/phase-08/08-6-QA-FINAL-01-agent-d.md))
+- **Planeamento Futuro Preservado (Não Implementado):** [BACKEND_FOUNDATION_BLUEPRINT.md](BACKEND_FOUNDATION_BLUEPRINT.md) · [PRODUCT_EVOLUTION_ROADMAP.md](PRODUCT_EVOLUTION_ROADMAP.md) · [INTEGRATION_FUTURE.md](INTEGRATION_FUTURE.md)
 
 ---
 
