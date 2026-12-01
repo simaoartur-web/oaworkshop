@@ -1,11 +1,12 @@
 import {
   ArrowLeft,
   ChevronDown,
+  Compass,
   LogOut,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useWorkspaceSession } from '../../app/WorkspaceSessionContext';
 import { DEMO_USERS } from '../../data/fixtures';
@@ -16,6 +17,13 @@ import { LanguageToggle } from '../../design-system/LanguageToggle';
 import { PlateHeader } from '../../design-system/PlateHeader';
 import { pickLocalized } from '../../locales';
 import { formatStudioBaseLabel } from '../../utils/editorialFormatting';
+import {
+  loadOnboardingState,
+  ONBOARDING_STORAGE_KEY,
+  ONBOARDING_UPDATED_EVENT,
+  requestOpenOnboardingGuide,
+  type OnboardingStatus,
+} from '../onboarding/onboardingState';
 import { SHELL_STORAGE_KEYS } from '../workspace-shell/shellDemoState';
 import { useOptionalWorkspaceShellUi } from '../workspace-shell/shellUiContext';
 
@@ -26,6 +34,7 @@ const LOCAL_DIAGNOSTIC_KEYS = [
   SHELL_STORAGE_KEYS.RAIL_COMPACT,
   STUDIO_DESK_STORAGE_KEY,
   PROJECT_LIBRARY_STORAGE_KEY,
+  ONBOARDING_STORAGE_KEY,
 ] as const;
 
 export function WorkspaceSettingsPage() {
@@ -45,14 +54,34 @@ export function WorkspaceSettingsPage() {
   const navigate = useNavigate();
   const skipLabelId = useId();
   const skipDescId = useId();
+  const [onboardingStatus, setOnboardingStatus] = useState<OnboardingStatus>(
+    () => loadOnboardingState().status,
+  );
 
   useEffect(() => {
     document.title = t.shell.settings.pageTitle;
   }, [t.shell.settings.pageTitle]);
 
+  useEffect(() => {
+    const syncStatus = () => {
+      setOnboardingStatus(loadOnboardingState().status);
+    };
+    window.addEventListener(ONBOARDING_UPDATED_EVENT, syncStatus);
+    return () => {
+      window.removeEventListener(ONBOARDING_UPDATED_EVENT, syncStatus);
+    };
+  }, []);
+
   if (!currentUser) {
     return null;
   }
+
+  const onboardingStatusLabel =
+    onboardingStatus === 'completed'
+      ? t.shell.settings.onboardingStatusCompleted
+      : onboardingStatus === 'dismissed'
+        ? t.shell.settings.onboardingStatusDismissed
+        : t.shell.settings.onboardingStatusPending;
 
   const handleResetDemo = () => {
     resetAllDemoData();
@@ -236,6 +265,35 @@ export function WorkspaceSettingsPage() {
             </div>
           </div>
         )}
+
+        {/* Studio Onboarding Guide Restart */}
+        <div className="p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-medium text-white">
+                {t.shell.settings.onboardingTitle}
+              </h3>
+              <span
+                data-testid="settings-onboarding-status"
+                className="text-[10px] font-mono uppercase tracking-[0.14em] px-2 py-0.5 border border-white/14 bg-[#101010] text-[#CE826D]"
+              >
+                {onboardingStatusLabel}
+              </span>
+            </div>
+            <p className="text-xs text-[#BDBDBD]">
+              {t.shell.settings.onboardingDesc}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={requestOpenOnboardingGuide}
+            className="min-h-[44px] px-4 py-2 border border-[#A65D4A]/70 bg-[#181311] hover:border-[#CE826D] text-xs font-medium uppercase tracking-[0.14em] text-white inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+          >
+            <Compass size={14} strokeWidth={1.5} aria-hidden="true" />
+            <span>{t.shell.settings.onboardingRestartBtn}</span>
+          </button>
+        </div>
 
         {/* Language (compact row explicitly linked to top-bar PT | EN) */}
         <div className="px-5 sm:px-7 py-4 bg-[#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
