@@ -42,7 +42,7 @@
 |---|---|---|---|
 | `@agent-a` | <implementar / read-only / standby> | `<lista exacta de caminhos>` | Tudo fora da lista + `main`/site público |
 | `@agent-b` | <implementar / read-only / standby> | `<lista exacta de caminhos>` | Tudo fora da lista + `main`/site público |
-| `@agent-c` | Auditor Perf/Arq (`read-only` em código) | Exclusivamente `docs/agent-reports/<fase>/<task-id>-agent-c.md` na branch `codex/fXX-audit-agent-c` (scripts temp em `%TEMP%\oa-audit-c\`) | Qualquer código de produção, `PROJECT_MAP.md`, `main`/site público |
+| `@agent-c` | Auditor Perf/Arq *(ou excepção de implementação autorizada)* | Por padrão `docs/agent-reports/<fase>/<task-id>-agent-c.md`; sob excepção autorizada, apenas a lista exacta de ficheiros exclusiva | Tudo fora da lista; se implementar, **proibido auditar o próprio código**; `main`/site público |
 | `@agent-d` | Auditor Sec/QA (`read-only` em código) | Exclusivamente `docs/agent-reports/<fase>/<task-id>-agent-d.md` (e artefactos de teste autorizados) na branch `codex/fXX-qa-agent-d` (scripts temp em `%TEMP%\oa-audit-d\`) | Qualquer código de produção, `PROJECT_MAP.md`, `main`/site público |
 
 ---

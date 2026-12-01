@@ -1,6 +1,6 @@
 # Plano 021 · Fase 08 — Product Refinement & User Experience
 
-- **Estado:** **FASE 08.2 CONCLUÍDA (`PR #4` · `af9d596`) · FASE 08.3 CONCLUÍDA (`PR #5` · `205c1f2`) · FASE 08.4 CONCLUÍDA (`PR #6` · `e3105b0`, candidato `6da006b`, Quality Gate pós-merge 100% PASS) · AGUARDA APROVAÇÃO HUMANA PARA FASE 08.5**
+- **Estado:** **FASE 08.2 CONCLUÍDA (`PR #4` · `af9d596`) · FASE 08.3 CONCLUÍDA (`PR #5` · `205c1f2`) · FASE 08.4 CONCLUÍDA (`PR #6` · `e3105b0`) · FASE 08.5 CONCLUÍDA (`PR #7` · `03011b9`, `0` diff vs `ad8db66`, `22/22` suites · `159/159` Vitest, E2E pós-merge PASS) · FASE 08.6 EM EXECUÇÃO** *(autorização em `2026-12-01 10:50+02:00`)*
 - **Branch documental:** `codex/docs-f08-plan-021`
 - **Base canónica preservada (`origin/codex/f02-integration-preview`):** `1abaa9d26bc10bc44a65584479d36781494c9e60` (`1abaa9d` — Versão Demonstrativa Fases 00–07 oficialmente encerrada)
 - **Estado de `main` / Website Público (`oaworkshop`):** `e468fe7cb043844855c529477616f6e873c45190` *(100% intocado)*
@@ -119,9 +119,15 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
   - `11 Definições` com H1 padronizado, toggle consistente e bloco `<details>` para chaves técnicas locais;
   - Relatórios `08-5-FE-01` e `08-5-QA-01`.
 - **Critérios de Aceitação:** `0` clipping visual em `05`/`06`/`10`; `0` uploads binários ou armazenamento remoto em `07`; testes `studioStructure*`, `editorialControl*`, `workspaceShell` e `e2e-visual` 100% PASS.
+- **Estado:** **CONCLUÍDA** (`PR #7` · merge commit `03011b9f5107caedc716685008292de889728dc5`, `0` diff face a `ad8db66`, `22/22` suites · `159/159` Vitest PASS, E2E pós-merge local PASS em `2026-12-01`).
+- **Observações da auditoria independente registadas (endereçadas na Fase 08.6 `08-6-RESPONSIVE-01`):** `OBS-085-01`, `OBS-085-02` e `OBS-085-04` (apresentação imediata da ficha detalhada na Biblioteca Técnica em mobile/tablet sem scroll longo, densidade dos cartões e alvos tácteis ≥ `44px`).
 
-### Missão **08.6** — Experiência Mobile/Tablet (`375px`/`768px`), Onboarding Interactivo Opcional & Validação Final Fase 08 (`R-15`)
-- **Branches:** `codex/f086-mobile-onboarding-agent-b` (`@agent-b`, `T2`) → `codex/f086-qa-final-agent-d` (`@agent-d`, `T1`) → `codex/f086-integration-candidate` → PR final da Fase 08 para `codex/f02-integration-preview`
+### Missão **08.6** — Experiência Mobile/Tablet (`375px`/`768px`), Onboarding Interactivo Opcional, 3D/A11y/Perf & Validação Final Fase 08 (`R-15`)
+- **Distribuição paralela autorizada (Parallel Execution Governance v1.0 — excepção limitada à Fase 08.6):**
+  - `08-6-ONBOARDING-01` (`@agent-a`, excepção limitada, `T2`, `codex/f086-onboarding-agent-a`): onboarding interactivo opcional 3–4 passos (nativo O+A, PT/EN, `ADR-008`, `prefers-reduced-motion`, `localStorage`, `resetAllDemoData()`, reativação em Definições, zero libs externas);
+  - `08-6-RESPONSIVE-01` (`@agent-b`, papel padrão FE/UX, `T2`, `codex/f086-responsive-agent-b`): Task Board mobile por coluna/separador, Departamentos/Equipa mobile/tablet, Biblioteca Técnica (`OBS-085-01`/`02`/`04`: ficha imediata + alvos `≥ 44px`), Relatórios responsivos sem overflow horizontal;
+  - `08-6-3D-A11Y-01` (`@agent-c`, excepção limitada, `T2`, `codex/f086-3d-accessibility-agent-c`, não auditor do próprio código): barra flutuante 3D sem scroll interno desnecessário + acesso imediato ao modo imersivo (`ADR-010` intacto), alvos tácteis `≥ 44px` em `NotificationsPopover`, auditoria de acessibilidade/focus/reduced-motion e relatório de performance/bundles;
+  - `08-6-QA-FINAL-01` (`@agent-d`, auditor independente read-only em `src/**`, `T1`, `codex/f086-qa-final-agent-d`): preparação em paralelo e auditoria transversal final (`11` rotas × `6` perfis × `PT/EN` × `375/768/1440`) sobre `codex/f086-integration-candidate` → PR `#8` para `codex/f02-integration-preview`.
 - **Dependências:** Missões **08.2**, **08.3**, **08.4** e **08.5** integradas no preview
 - **Entregáveis:**
   - Adaptações responsivas dedicadas `375px`/`768px` (tabela responsiva/cartões em `10 Relatórios` sem scroll horizontal forçado, selector de coluna em `03 Tarefas` Board mobile, acesso imediato ao detalhe em `05 Departamentos` tablet/mobile);
@@ -146,8 +152,8 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
 1. **Dependências de Desenvolvimento (`npm audit` árvore completa — `0` vulnerabilidades em produção):**
    - **2 críticas (`devDependencies`):** `vitest` (directa) → `tinypool` (*Prototype Pollution gadget in worker/run options*);
    - **8 moderadas (`devDependencies`):** `typescript-eslint` (directa) → `@typescript-eslint/{eslint-plugin,parser,type-utils,typescript-estree,utils}` → `minimatch` (*globparts amplification ReDoS*), e `@vitest/mocker` (*Path Traversal / manual mock registration*);
-   - **Produção (`npm audit --omit=dev --audit-level=high`):** **`0` vulnerabilidades**.
-   - **Política:** Proibido executar `npm audit fix --force`; qualquer actualização major de `vitest` ou `typescript-eslint` será tratada em janela controlada com plano próprio.
+   - **Produção (`npm audit --omit=dev --audit-level=high`):** `0` vulnerabilidades no encerramento da Fase 08.4 e no PR `#7` (`Run #46506284051`). Em `2026-12-01` (verificação pós-merge `03011b9`), o registo público npm passou a sinalizar **1 vulnerabilidade crítica transitiva** (`GHSA-ghv9-86vm-4v8m`, `cross-spawn@7.0.6` via `@react-three/drei@10.7.9` → `cross-env@7.0.3` — utilitário CLI Windows nunca executado em runtime de browser; registado sem alteração não autorizada de dependências).
+   - **Política:** Proibido executar `npm audit fix --force`; qualquer actualização de dependências será tratada em janela controlada com plano próprio.
 2. **Avisos de Depreciação:** Anotações de depreciação de runtime nas GitHub Actions e aviso `THREE_CJS_DEPRECATED` (`require("three")`) durante execução de Vitest/jsdom — sem impacto funcional em produção.
 3. **Dimensão de Chunks Vite:** Aviso de minificação sobre `vendor-three` (`798.92 kB` raw / `206.13 kB` gzip > `500 kB`), integralmente mitigado por code-splitting/lazy-loading estrito (`0 B` carregados fora de `/workspace/projects/:id/model`).
 
