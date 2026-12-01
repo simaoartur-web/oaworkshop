@@ -73,7 +73,33 @@ export function TechnicalLibraryPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<TechnicalLibraryViewMode>('catalog');
   const [selectedDetailId, setSelectedDetailId] = useState<string | null>(null);
+  const [isDesktopSplit, setIsDesktopSplit] = useState<boolean>(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return true;
+    }
+    return window.matchMedia('(min-width: 1280px)').matches;
+  });
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+    const mq = window.matchMedia('(min-width: 1280px)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsDesktopSplit(event.matches);
+    };
+    mq.addEventListener('change', handleChange);
+    return () => {
+      mq.removeEventListener('change', handleChange);
+    };
+  }, []);
   const [dismissedInvalidRef, setDismissedInvalidRef] = useState<string | null>(
     null,
   );
@@ -536,14 +562,14 @@ export function TechnicalLibraryPage() {
             {dict.common.resetFilters}
           </button>
         </section>
-      ) : activeDetailItem ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      ) : activeDetailItem && isDesktopSplit ? (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div
             data-testid="technical-library-grid"
-            className={`lg:col-span-7 ${
+            className={`xl:col-span-7 ${
               viewMode === 'compact'
                 ? 'space-y-2.5'
-                : 'grid grid-cols-1 xl:grid-cols-2 gap-4'
+                : 'grid grid-cols-1 md:grid-cols-2 gap-4'
             }`}
           >
             {filteredReferences.map((item) => (
@@ -560,39 +586,52 @@ export function TechnicalLibraryPage() {
               />
             ))}
           </div>
-          <div className="lg:col-span-5">
+          <div className="xl:col-span-5">
             <TechnicalReferenceDetailPanel
               item={activeDetailItem}
               language={language}
               dict={dict}
               projectById={projectById}
+              mode="inline"
               onClose={() => setSelectedDetailId(null)}
             />
           </div>
         </div>
       ) : (
-        <div
-          data-testid="technical-library-grid"
-          className={
-            viewMode === 'compact'
-              ? 'space-y-2.5'
-              : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5'
-          }
-        >
-          {filteredReferences.map((item) => (
-            <TechnicalReferenceCard
-              key={item.id}
-              item={item}
-              viewMode={viewMode}
-              isHighlighted={urlMatchedRef?.id === item.id}
-              isSelected={false}
+        <>
+          <div
+            data-testid="technical-library-grid"
+            className={
+              viewMode === 'compact'
+                ? 'space-y-2.5'
+                : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5'
+            }
+          >
+            {filteredReferences.map((item) => (
+              <TechnicalReferenceCard
+                key={item.id}
+                item={item}
+                viewMode={viewMode}
+                isHighlighted={urlMatchedRef?.id === item.id}
+                isSelected={activeDetailItem?.id === item.id}
+                language={language}
+                dict={dict}
+                projectById={projectById}
+                onSelectDetail={handleToggleDetail}
+              />
+            ))}
+          </div>
+          {activeDetailItem && !isDesktopSplit && (
+            <TechnicalReferenceDetailPanel
+              item={activeDetailItem}
               language={language}
               dict={dict}
               projectById={projectById}
-              onSelectDetail={handleToggleDetail}
+              mode="modal"
+              onClose={() => setSelectedDetailId(null)}
             />
-          ))}
-        </div>
+          )}
+        </>
       )}
 
       <TechnicalReferenceDialog

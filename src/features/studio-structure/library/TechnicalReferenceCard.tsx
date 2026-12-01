@@ -86,7 +86,7 @@ export function TechnicalReferenceCard({
               <Link
                 key={projId}
                 to={`/workspace/projects/${projId}`}
-                className="min-h-[40px] px-2.5 py-1.5 border border-white/16 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-mono uppercase tracking-[0.12em] text-white inline-flex items-center gap-1 transition-colors"
+                className="min-h-[44px] px-2.5 py-2 border border-white/16 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-mono uppercase tracking-[0.12em] text-white inline-flex items-center gap-1 transition-colors"
               >
                 <span>{proj ? proj.identity.code : projId}</span>
                 <ArrowUpRight size={12} strokeWidth={1.6} aria-hidden="true" />
@@ -98,7 +98,7 @@ export function TechnicalReferenceCard({
             type="button"
             onClick={() => onSelectDetail(item)}
             aria-pressed={isSelected}
-            className={`min-h-[40px] px-3 py-1.5 border text-[11px] font-medium uppercase tracking-[0.14em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+            className={`min-h-[44px] px-3 py-2 border text-[11px] font-medium uppercase tracking-[0.14em] inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
               isSelected
                 ? 'border-[#A65D4A] bg-[#A65D4A] text-white'
                 : 'border-white/18 bg-[#161616] hover:border-[#A65D4A] text-[#E0E0E0] hover:text-white'
@@ -124,12 +124,12 @@ export function TechnicalReferenceCard({
     >
       <div>
         {/* Architectural Drafting Header Strip */}
-        <div className="relative h-14 overflow-hidden oa-hairline-b bg-[#0A0A0A]">
+        <div className="relative h-12 sm:h-14 overflow-hidden oa-hairline-b bg-[#0A0A0A]">
           <TechnicalCategoryPattern
             category={item.category}
             className="absolute inset-0"
           />
-          <div className="relative z-10 h-full px-4 flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
+          <div className="relative z-10 h-full px-3.5 sm:px-4 flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
             <div className="flex items-center gap-2 min-w-0">
               <span className="px-1.5 py-0.5 border border-[#A65D4A]/70 bg-[#0D0D0D]/90 text-[#CE826D] font-semibold shrink-0">
                 {categoryCode}
@@ -147,7 +147,7 @@ export function TechnicalReferenceCard({
         </div>
 
         {/* Structured Technical Body */}
-        <div className="p-4 sm:p-5 space-y-3.5">
+        <div className="p-3.5 sm:p-5 space-y-3 sm:space-y-3.5">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#BDBDBD]">
               <span>{dict.categories[item.category]}</span>
@@ -200,8 +200,8 @@ export function TechnicalReferenceCard({
         </div>
       </div>
 
-      {/* Footer: Related Projects + Inspect Detail Sheet */}
-      <div className="px-4 sm:px-5 py-3 bg-[#0C0C0C] oa-hairline-t flex flex-wrap items-center justify-between gap-2">
+      {/* Footer: Related Projects + Inspect Detail Sheet (>= 44px touch targets) */}
+      <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-[#0C0C0C] oa-hairline-t flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           {item.relatedProjectIds.length === 0 ? (
             <span className="text-[11px] text-[#9E9E9E]">
@@ -214,7 +214,7 @@ export function TechnicalReferenceCard({
                 <Link
                   key={projId}
                   to={`/workspace/projects/${projId}`}
-                  className="min-h-[36px] px-2.5 py-1 border border-white/18 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-mono uppercase tracking-[0.12em] text-white inline-flex items-center gap-1 transition-colors"
+                  className="min-h-[44px] px-2.5 py-2 border border-white/18 bg-[#141414] hover:border-[#A65D4A] text-[11px] font-mono uppercase tracking-[0.12em] text-white inline-flex items-center gap-1 transition-colors"
                 >
                   <span>{proj ? proj.identity.code : projId}</span>
                   <ArrowUpRight size={12} strokeWidth={1.6} aria-hidden="true" />
@@ -228,7 +228,7 @@ export function TechnicalReferenceCard({
           type="button"
           onClick={() => onSelectDetail(item)}
           aria-pressed={isSelected}
-          className={`min-h-[40px] px-3 py-1.5 border text-[11px] font-medium uppercase tracking-[0.14em] inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
+          className={`min-h-[44px] px-3 py-2 border text-[11px] font-medium uppercase tracking-[0.14em] inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
             isSelected
               ? 'border-[#A65D4A] bg-[#A65D4A] text-white'
               : 'border-white/18 bg-[#141414] hover:border-[#A65D4A] text-[#E0E0E0] hover:text-white'
