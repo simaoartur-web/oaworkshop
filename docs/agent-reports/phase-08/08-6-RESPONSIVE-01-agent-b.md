@@ -48,11 +48,20 @@
 - **`npm run build` (`tsc -b && vite build`):** PASS — `2820` módulos transformados em `57.70s` (`index-Dm4gUG0t.js` `78.86 kB` raw / `25.49 kB` gzip).
   - Inspecção directa de `dist/index.html`: **`0 B`** de `vendor-three`, `vendor-r3f`, `ModelViewerStage` ou `vendor-motion` nos preloads iniciais.
 - **`npm run test` (`vitest run`):** PASS — **23/23** suites, **163/163** testes verdes (`100%`), incluindo:
-  - `src/test/responsiveExperience.test.tsx`: **4/4 PASS** (`6430ms`)
-  - `src/test/technicalLibraryExperience.test.tsx`: **6/6 PASS** (`7447ms`)
+  - `src/test/responsiveExperience.test.tsx`: **4/4 PASS** (`2761ms`)
+  - `src/test/technicalLibraryExperience.test.tsx`: **6/6 PASS** (`3066ms`)
   - `src/test/operationsExperience.test.tsx`: **5/5 PASS**
   - `src/test/studioStructureExperience.test.tsx`: **6/6 PASS**
   - `src/test/editorialControlExperience.test.tsx`: **5/5 PASS**
+- **`OA_E2E_PORT=4195 npm run test:e2e`:** PASS (`exit 0`, `E2E Verification PASSED cleanly`).
+
+---
+
+## 3.1. Correcção Cirúrgica `[P1-01]` (`TeamPage.tsx`)
+
+- **Causa raiz:** `team-quick-bar` (`lg:hidden`) precedia a grelha principal no DOM em `TeamPage.tsx`, fazendo `getByText(/Mateo Conti/i).first()` em `scripts/e2e-verify-entry.mjs:831` (`1440px`) resolver para a `<option>` oculta.
+- **Correcção aplicada:** Contentor alterado para `flex flex-col gap-4` e `team-quick-bar` movida para **após** a grelha no DOM com `order-first lg:hidden`, mantendo a posição visual no topo em `< 1024px` (`375px`/`768px`) e garantindo que em `1440px` o primeiro match de texto resolve para o cartão visível no directório.
+- **Revalidação pós-fix:** `npm run lint` (`0` erros/avisos), `npm run build` (`14.19s`, `2820` módulos), `OA_E2E_PORT=4195 npm run test:e2e` (**PASS `exit 0`**) e `npm run test` (**23/23** suites, **163/163** testes PASS).
 
 ---
 
