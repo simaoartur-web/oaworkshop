@@ -10,6 +10,17 @@ import {
 } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { useWorkspaceSession } from '../../app/WorkspaceSessionContext';
+import { OnboardingBanner } from '../onboarding/OnboardingBanner';
+import { ONBOARDING_COPY } from '../onboarding/onboardingCopy';
+import { OnboardingGuideDialog } from '../onboarding/OnboardingGuideDialog';
+import {
+  loadOnboardingState,
+  ONBOARDING_OPEN_REQUEST_EVENT,
+  ONBOARDING_STORAGE_KEY,
+  ONBOARDING_UPDATED_EVENT,
+  saveOnboardingStatus,
+  type OnboardingState,
+} from '../onboarding/onboardingState';
 import { ArchitecturalRail } from './ArchitecturalRail';
 import { ContextualHeader } from './ContextualHeader';
 import { GlobalSearchDialog } from './GlobalSearchDialog';
@@ -29,7 +40,7 @@ interface WorkspaceShellProps {
 }
 
 function WorkspaceShellFrame({ children }: WorkspaceShellProps) {
-  const { currentUser, t } = useWorkspaceSession();
+  const { currentUser, language, t } = useWorkspaceSession();
   const location = useLocation();
   const navigationType = useNavigationType();
 
@@ -38,6 +49,10 @@ function WorkspaceShellFrame({ children }: WorkspaceShellProps) {
   );
   const [mobileDrawerPath, setMobileDrawerPath] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [onboardingState, setOnboardingState] = useState<OnboardingState>(() =>
+    loadOnboardingState(),
+  );
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [notifications, setNotifications] = useState<DemoNotificationItem[]>(
     () => loadDemoNotifications(),
   );
@@ -128,6 +143,53 @@ function WorkspaceShellFrame({ children }: WorkspaceShellProps) {
     setNotifications((prev) => markAllDemoNotificationsRead(prev));
   }, []);
 
+  useEffect(() => {
+    const syncOnboarding = () => {
+      setOnboardingState(loadOnboardingState());
+    };
+    const handleOpenRequest = () => {
+      setOnboardingState(loadOnboardingState());
+      setMobileDrawerPath(null);
+      setSearchOpen(false);
+      setOnboardingOpen(true);
+      setLiveStatus(ONBOARDING_COPY[language].announcements.restarted);
+    };
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === ONBOARDING_STORAGE_KEY) {
+        syncOnboarding();
+      }
+    };
+    window.addEventListener(ONBOARDING_UPDATED_EVENT, syncOnboarding);
+    window.addEventListener(ONBOARDING_OPEN_REQUEST_EVENT, handleOpenRequest);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(ONBOARDING_UPDATED_EVENT, syncOnboarding);
+      window.removeEventListener(
+        ONBOARDING_OPEN_REQUEST_EVENT,
+        handleOpenRequest,
+      );
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [language]);
+
+  const handleStartOnboarding = useCallback(() => {
+    setMobileDrawerPath(null);
+    setSearchOpen(false);
+    setOnboardingOpen(true);
+  }, []);
+
+  const handleCompleteOnboarding = useCallback(() => {
+    setOnboardingState(saveOnboardingStatus('completed'));
+    setOnboardingOpen(false);
+    setLiveStatus(ONBOARDING_COPY[language].announcements.completed);
+  }, [language]);
+
+  const handleDismissOnboarding = useCallback(() => {
+    setOnboardingState(saveOnboardingStatus('dismissed'));
+    setOnboardingOpen(false);
+    setLiveStatus(ONBOARDING_COPY[language].announcements.dismissed);
+  }, [language]);
+
   const openSearch = useCallback(() => {
     setMobileDrawerPath(null);
     setSearchOpen(true);
@@ -186,6 +248,14 @@ function WorkspaceShellFrame({ children }: WorkspaceShellProps) {
             onScroll={handleMainScroll}
             className="flex-1 min-w-0 flex flex-col lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-gutter:stable]"
           >
+            {onboardingState.status === 'pending' && !onboardingOpen && (
+              <OnboardingBanner
+                language={language}
+                onStart={handleStartOnboarding}
+                onDismiss={handleDismissOnboarding}
+              />
+            )}
+
             {/* Main Architectural Canvas Slot */}
             <main
               ref={mainRef}
@@ -213,6 +283,15 @@ function WorkspaceShellFrame({ children }: WorkspaceShellProps) {
           open={searchOpen}
           onClose={() => setSearchOpen(false)}
           onAnnounce={setLiveStatus}
+        />
+
+        {/* Optional Native 4-Step Studio Onboarding Guide (ADR-008) */}
+        <OnboardingGuideDialog
+          open={onboardingOpen}
+          language={language}
+          currentUser={currentUser}
+          onComplete={handleCompleteOnboarding}
+          onDismiss={handleDismissOnboarding}
         />
       </div>
     </WorkspaceShellUiContext.Provider>

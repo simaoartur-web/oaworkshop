@@ -38,12 +38,14 @@ const AUXILIARY_DEMO_STORAGE_KEYS = [
   'oa_workspace_tasks_v1',
   'oa_workspace_technical_library_v1',
   'oa_workspace_publications_v1',
+  'oa_workspace_onboarding_v1',
 ] as const;
 
 const PROJECT_LIBRARY_UPDATED_EVENT_NAME = 'oa:project-library-updated';
 const TASKS_UPDATED_EVENT_NAME = 'oa:tasks-updated';
 const TECHNICAL_LIBRARY_UPDATED_EVENT_NAME = 'oa:technical-library-updated';
 const PUBLICATIONS_UPDATED_EVENT_NAME = 'oa:publications-updated';
+const ONBOARDING_UPDATED_EVENT_NAME = 'oa:onboarding-updated';
 
 interface WorkspaceSessionContextValue {
   session: DemoSession | null;
@@ -162,6 +164,7 @@ export function WorkspaceSessionProvider({
       window.dispatchEvent(new CustomEvent(TASKS_UPDATED_EVENT_NAME));
       window.dispatchEvent(new CustomEvent(TECHNICAL_LIBRARY_UPDATED_EVENT_NAME));
       window.dispatchEvent(new CustomEvent(PUBLICATIONS_UPDATED_EVENT_NAME));
+      window.dispatchEvent(new CustomEvent(ONBOARDING_UPDATED_EVENT_NAME));
     }
     setSession(null);
     setPreferences(freshPrefs);

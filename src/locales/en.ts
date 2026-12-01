@@ -232,6 +232,13 @@ export const en: TranslationDictionary = {
       railDesc: 'Sets the default width of the lateral navigation index on wide screens.',
       railExpandedBtn: 'Expanded (264px)',
       railCompactBtn: 'Compact (72px)',
+      onboardingTitle: 'Studio orientation guide',
+      onboardingDesc:
+        'Reopens the optional 4-step walkthrough covering the 11 plates, quick search, and local workflows.',
+      onboardingRestartBtn: 'Restart studio guide',
+      onboardingStatusPending: 'Pending',
+      onboardingStatusCompleted: 'Completed',
+      onboardingStatusDismissed: 'Dismissed',
       storageAuditTitle: 'Local technical diagnostics',
       storageKeysCountSuffix: 'local keys',
       storageZeroPassword:
