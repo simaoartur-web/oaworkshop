@@ -1,6 +1,6 @@
 # Plano 140 — Integração da landing page em main
 
-> **Estado:** EM EXECUÇÃO — integração local aprovada
+> **Estado:** CANÓNICO — integrado em `main` local
 > **Data:** 2026-12-01
 > **Branch candidata:** `codex/feat-retrato-imran`
 > **Aprovação:** concedida pelo utilizador em 2026-12-01 (`APROVADO: plans/140-integracao-landing-main.md`)
@@ -66,10 +66,12 @@ Integrar em `main` local o estado completo da branch `codex/feat-retrato-imran`,
 
 - 2026-12-01: proposta redigida após pedido de merge. O âmbito acumulado e a publicação potencial foram identificados antes de alterar `main`.
 - 2026-12-01: aprovação expressa recebida para integrar a branch candidata completa como versão canónica, apenas em `main` local. Antes da integração, `main` e `origin/main` continuam em `e468fe7`; a candidata está 13 commits à frente. A alteração local do Plano 135 tem SHA-256 `43867538F6A3442A9D168400DB2C77A62775BCF1089551261F8E82189EEB4254` e permanece fora do commit.
+- 2026-12-01: criado um worktree separado de `main` e executado `git merge --ff-only codex/feat-retrato-imran`, sem conflitos. `main` alcançou `d7c4491` com o commit de aprovação do plano. O registo final deste resultado é feito na branch candidata e integrado por outro fast-forward, sem trabalhar directamente em `main`.
 
 ## Resultado
 
 - Preparação em 2026-12-01: `main` e `origin/main` confirmadas em `e468fe7`; a candidata `58ac635` está 13 commits à frente, sem divergência. O diff acumulado abrange 47 ficheiros e `git diff --check` passou.
 - `npm run lint` e `npm run build` passaram na candidata; o build pré-renderizou 64 rotas. Mantiveram-se avisos sobre Browserslist desactualizado, token CSS `--tracking-*` e bloco JavaScript de 538,61 KB acima de 500 KB.
 - `npm test`: 49/49 passaram; foram impressos avisos de porta WebSocket `24678` ocupada, sem falhas.
-- A integração local está aprovada; o resultado do fast-forward será registado após execução. A alteração local do Plano 135 continua intacta.
+- O primeiro fast-forward passou: `main` e a branch candidata apontaram para `d7c4491`; o worktree de `main` estava limpo e 14 commits à frente de `origin/main`. O registo documental final segue no commit seguinte e será igualmente integrado por fast-forward.
+- A alteração local do Plano 135 permanece no workspace original e conserva o mesmo SHA-256. Nenhum push foi efectuado.

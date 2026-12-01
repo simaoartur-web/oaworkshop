@@ -93,7 +93,7 @@ Uma alteração material ao âmbito, riscos ou decisões invalida a aprovação 
 | 137 | EM VALIDAÇÃO | `137-refinamento-our-team-colaboradores.md` |
 | 138 | CONCLUÍDO | `138-retratos-reais-e-equipa-sem-fotos.md` |
 | 139 | CONCLUÍDO | `139-retrato-imran-jafar.md` |
-| 140 | EM EXECUÇÃO | `140-integracao-landing-main.md` |
+| 140 | CANÓNICO | `140-integracao-landing-main.md` |
 
 ## Roteiro proposto
 

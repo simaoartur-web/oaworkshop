@@ -131,7 +131,7 @@ Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referência
 | `plans/137-refinamento-our-team-colaboradores.md` | refinamento editorial e visual da secção `Our Team` (colaboradores, 6 fotografias reais, faixa de 6 colunas em desktop) |
 | `plans/138-retratos-reais-e-equipa-sem-fotos.md` | substituição concluída dos retratos da direcção e apresentação dos colaboradores sem fotografias |
 | `plans/139-retrato-imran-jafar.md` | associação concluída do retrato fornecido a Imran, mantendo os restantes colaboradores sem fotografia |
-| `plans/140-integracao-landing-main.md` | integração local aprovada dos Planos 135–139 em `main`, sem push ou publicação |
+| `plans/140-integracao-landing-main.md` | integração local concluída dos Planos 135–139 em `main`, sem push ou publicação |
 | `prompts/` | normas e modelos de prompts |
 
 ## Publicação
