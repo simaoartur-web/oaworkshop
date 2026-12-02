@@ -178,7 +178,7 @@
 | `docs/PRODUCT_EVOLUTION_ROADMAP.md` | roadmap estratégico futuro das Fases 09–14 (Backend/RFC, Auth/RBAC, Gestão Documental/3D, Colaboração & Google Calendar, Pipeline Editorial e Produção) |
 | `docs/BACKEND_FOUNDATION_BLUEPRINT.md` | blueprint tecnológico aprovado para planeamento futuro da Fase 09 (NestJS + Fastify, Supabase PostgreSQL/Auth/Storage/Realtime, PWA; apenas planeamento, sem implementação autorizada) |
 | `docs/agent-ops/PARALLEL_EXECUTION_GOVERNANCE.md` | Parallel Execution Governance v1.0 (DAG, propriedade exclusiva de ficheiros, papéis adaptativos por excepção autorizada e protocolo paralelo) |
-| `docs/agent-reports/phase-08/` | relatórios técnicos publicados da Fase 08 (`08-PLAN-01`, `08-2-*`, `08-3-*`, `08-4-*`, `08-5-*`, `08-6-ONBOARDING-01`, `08-6-RESPONSIVE-01`, `08-6-3D-A11Y-01`, `08-6-QA-FINAL-01*`) |
+| `docs/agent-reports/phase-08/` | relatórios técnicos publicados da Fase 08 (`08-PLAN-01`, `08-2-*`, `08-3-*`, `08-4-*`, `08-5-*`, `08-6-ONBOARDING-01`, `08-6-RESPONSIVE-01`, `08-6-3D-A11Y-01`, `08-6-QA-FINAL-01*`, `08-6-1-SEC-01`, `08-6-1-COMPAT-01`, `08-6-1-PERF-01`, `08-6-1-QA-01`) |
 | `docs/audits/phase045-security-qa-final.md` | auditoria independente de segurança e QA da Fase 04.5 (Gemini D · `codex/f045-security-qa-final`) |
 | `docs/agent-reports/phase-045/` | relatórios técnicos publicados da Missão 1 Swarm (`045-ARCH-01-agent-a.md`, `045-UX-01-agent-b.md`, `045-PERF-01-agent-c.md`, `045-QA-01-agent-d.md`) |
 | `docs/agent-reports/phase-0451/` | relatórios técnicos publicados da Fase 04.5.1 (`0451-DATA-01-agent-a.md`, `0451-FE-01-agent-b.md`, `0451-PERF-01-agent-c.md`, `0451-QA-01-agent-d.md`) |

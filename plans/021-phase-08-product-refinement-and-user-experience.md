@@ -136,6 +136,16 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
   - Relatórios `08-6-FE-01` e `08-6-QA-01`.
 - **Critérios de Aceitação:** `0` overflow horizontal em todas as `11/11` rotas em `375px`, `768px` e `1440px`; onboarding 100% opcional, acessível por teclado e sem bloquear o fluxo diário; `0` P0/P1; `quality-gate` + `e2e-visual` 100% PASS e autorização humana antes do merge final.
 - **Métricas reais de execução paralela (Fase 08.6):** `0` conflitos de ficheiros entre 4 tracks; duração observável: `08-6-QA-FINAL-01` Prep ~7 min (`7bf0e36`), `08-6-3D-A11Y-01` ~14 min (`824c900`), `08-6-RESPONSIVE-01` ~14 min (`79bce56`), `08-6-ONBOARDING-01` ~15 min (`f2fa620`); tempo de integração das 4 tracks: ~5 s (`1462ba2`).
+- **Bloqueador detectado no Quality Gate oficial (PR `#8`, Run `#46621965396` em `64306e0`):** `Production dependency security audit` (`FAIL`) devido à vulnerabilidade transitiva crítica `CVE-2026-137199` / `GHSA-ghv9-86vm-4v8m` (`cross-spawn@7.0.6`), originando `e2e-visual: SKIPPED`.
+
+### Missão **08.6.1** — Fecho Cirúrgico de Segurança, Compatibilidade e Quality Gate (`CVE-2026-137199` / `GHSA-ghv9-86vm-4v8m`)
+- **Âmbito:** Remediação cirúrgica da dependência transitiva `cross-spawn@7.0.6` → `7.1.2` (`@react-three/drei@10.7.9` → `cross-env@7.0.3` → `cross-spawn`) sem `npm audit fix --force`, sem `overrides`, mantendo `package.json`, `src/**`, `.github/workflows/**`, `main` e `oaworkshop` 100% intocados; formalização dos invariantes rígidos de Quality Gate em `docs/agent-ops/OPERATING_MODEL.md` (§8) e `.agents/rules/30-audit-qa-security.md` (§7).
+- **Execução Paralela (`0` colisões):**
+  - `08-6-1-SEC-01` (`@agent-a`, `T1`, `codex/f0861-dependency-security-agent-a` @ `9907160`): actualização transitiva apenas em `package-lock.json` (`+3/-3` linhas, `cross-spawn@7.1.2` em ambas as cadeias); `npm audit --omit=dev --audit-level=high`: `1 critical` (`exit 1`) → **`0 vulnerabilities` (`exit 0`)**; `npm ci`, `npm run lint`, `npm run build` **PASS**.
+  - `08-6-1-COMPAT-01` (`@agent-b`, `T1`, `codex/f0861-compat-agent-b` @ `b60353d`): validação de compatibilidade 3D/WebGL/Upload (`ADR-010`, `.glb`/`.gltf`, rejeição `.skp`, limite `50 MB`, revogação `ObjectURL`, modo imersivo e painéis recolhíveis); `8/8` suites (`60/60` testes Vitest) **PASS** + E2E completo (`11/11` rotas, `375`/`768`/`1440`) **PASS**.
+  - `08-6-1-PERF-01` (`@agent-c`, `T1`, `codex/f0861-perf-agent-c` @ `93d9e67`): comparação `64306e0` vs `9907160` com **`0.00 kB` de delta** (hashes Vite 100% idênticos byte-a-byte), **`0 B`** de `vendor-three`/`vendor-r3f`/`ModelViewerStage`/`vendor-motion` em `dist/index.html` e `0` referências a `cross-spawn` em `dist/assets/*.js`.
+  - `08-6-1-QA-01` (`@agent-d`, `T1`, `codex/f0861-security-qa-agent-d`): validação integrada final de segurança (`0` prod), dívida `devDependencies`, `166/166` Vitest, `11/11` E2E e matriz rigorosa final (`Executadas` / `Não Aplicáveis` / `Equivalentes Justificadas` / `Não Verificadas`), seguida de validação oficial no GitHub Actions do **PR `#8`** (`quality-gate` + `e2e-visual`).
+- **Estado:** **EM VALIDAÇÃO FINAL (PR `#8` aberto; aguarda QA integrado, CI oficial 100% verde e aprovação humana expressa antes de merge e encerramento da Fase 08).**
 
 ---
 
@@ -150,14 +160,15 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
 
 ## 6. Dívida Técnica e Observações Registadas (Sem Alterações Não Autorizadas)
 
-1. **Dependências de Desenvolvimento (`npm audit` árvore completa — `0` vulnerabilidades em produção):**
-   - **2 críticas (`devDependencies`):** `vitest` (directa) → `tinypool` (*Prototype Pollution gadget in worker/run options*);
-   - **8 moderadas (`devDependencies`):** `typescript-eslint` (directa) → `@typescript-eslint/{eslint-plugin,parser,type-utils,typescript-estree,utils}` → `minimatch` (*globparts amplification ReDoS*), e `@vitest/mocker` (*Path Traversal / manual mock registration*);
-   - **Produção (`npm audit --omit=dev --audit-level=high`):** `0` vulnerabilidades no encerramento da Fase 08.4 e no PR `#7` (`Run #46506284051`). Em `2026-12-01` (verificação pós-merge `03011b9`), o registo público npm passou a sinalizar **1 vulnerabilidade crítica transitiva** (`GHSA-ghv9-86vm-4v8m`, `cross-spawn@7.0.6` via `@react-three/drei@10.7.9` → `cross-env@7.0.3` — utilitário CLI Windows nunca executado em runtime de browser; registado sem alteração não autorizada de dependências).
-   - **Política:** Proibido executar `npm audit fix --force`; qualquer actualização de dependências será tratada em janela controlada com plano próprio.
-2. **Avisos de Depreciação:** Anotações de depreciação de runtime nas GitHub Actions e aviso `THREE_CJS_DEPRECATED` (`require("three")`) durante execução de Vitest/jsdom — sem impacto funcional em produção.
-3. **Dimensão de Chunks Vite:** Aviso de minificação sobre `vendor-three` (`798.92 kB` raw / `206.13 kB` gzip > `500 kB`), integralmente mitigado por code-splitting/lazy-loading estrito (`0 B` carregados fora de `/workspace/projects/:id/model`).
+1. **Dependências de Produção (`npm audit --omit=dev --audit-level=high`):**
+   - **Resolvido na Fase 08.6.1 (`9907160`):** `CVE-2026-137199` / `GHSA-ghv9-86vm-4v8m` (`cross-spawn@7.0.6` → `7.1.2` em `package-lock.json`), restaurando **`0 vulnerabilities`** (`exit 0`).
+2. **Dívida Técnica de `devDependencies` (`npm audit --json` completo — `0` exposição em runtime browser; plano de remediação separado):**
+   - **Onda A (não-major controlada, plano futuro dedicado):** `ws` (`1 high`), `typescript-eslint` (`<=8.72.2`) / `minimatch` (`moderate`, lint-time).
+   - **Onda B (major controlada, plano futuro dedicado):** `vitest` (`4.x` → `5.x`) / `tinypool` (`2 critical` em worker/run options) / `@vitest/mocker` (`moderate`), exigindo validação de compatibilidade com `@testing-library/react`, `jsdom` e Node.
+   - **Política:** Proibido executar `npm audit fix --force`; toda e qualquer alteração de dependências exige validação de segurança, compatibilidade e performance.
+3. **Avisos de Depreciação:** Anotações de depreciação de runtime nas GitHub Actions e aviso `THREE_CJS_DEPRECATED` (`require("three")`) durante execução de Vitest/jsdom — sem impacto funcional em produção.
+4. **Dimensão de Chunks Vite:** Aviso de minificação sobre `vendor-three` (`798.92 kB` raw / `206.13 kB` gzip > `500 kB`), integralmente mitigado por code-splitting/lazy-loading estrito (`0 B` carregados fora de `/workspace/projects/:id/model`).
 
 ---
 
-> **Próxima acção necessária:** Aprovação expressa do responsável humano antes de iniciar a **Fase 08.5** (`R-09`, `R-10`, `R-11`, `R-14`).
+> **Próxima acção necessária:** Conclusão do QA final (`08-6-1-QA-01`), validação oficial 100% PASS no GitHub Actions do **PR `#8`** (`quality-gate` + `e2e-visual`) e aprovação humana expressa antes de integrar em `codex/f02-integration-preview` e declarar a **Fase 08** encerrada.
