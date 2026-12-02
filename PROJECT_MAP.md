@@ -88,15 +88,15 @@ Não existe página administrativa. Qualquer proposta para a criar exige novo pl
 | `src/components/home/ContactSection.tsx` | informação e acção de contacto | página inicial |
 | `src/components/home/ExpertiseSection.tsx` | apresentação de competências | disponível; confirmar consumidor antes de alterar |
 | `src/components/home/StatsSection.tsx` | indicadores animados | secções da página inicial |
-| `src/components/home/TeamSection.tsx` | secção editorial `Our Team` com Joint Leadership permanente, botão interactivo `Discover our team` e grelha expansível de colaboradores | página inicial, depois de `+ PORTFOLIO` e antes de Contactos |
-| `src/components/home/TeamMember.tsx` | perfil resumido e abertura acessível por pessoa | TeamSection |
+| `src/components/home/TeamSection.tsx` | secção editorial `Our Team` com Joint Leadership permanente, botão interactivo `Discover our team` e lista expansível de cinco colaboradores tipográficos mais Imran em linha separada | página inicial, depois de `+ PORTFOLIO` e antes de Contactos |
+| `src/components/home/TeamMember.tsx` | perfil resumido, numeração dos colaboradores sem fotografia e abertura acessível por pessoa | TeamSection |
 | `src/components/home/TeamAvatar.tsx` | estados de carregamento do retrato local e iniciais automáticas, incluindo falha de imagem | TeamMember, TeamProfilePanel |
 | `src/components/home/TeamProfilePanel.tsx` | diálogo lateral com informação e ligações sociais, foco, fecho e restauro de scroll | TeamSection |
-| `src/components/home/team.css` | estilos exclusivos da equipa e do diálogo, movimento reduzido | TeamSection |
+| `src/components/home/team.css` | estilos exclusivos da equipa, grelha responsiva dos colaboradores, moldura do retrato de Imran e diálogo, movimento reduzido | TeamSection |
 
 ## Dados, idiomas e recursos
 
-Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referências tipadas de cargo/categoria/biografia, imagem opcional, ligações HTTPS confirmadas, liderança e ordem editorial. Os dois membros da direcção e Imran têm retratos locais; os outros cinco colaboradores usam `image: null` e monogramas. Os textos pertencem a `src/locales/pt.ts` e `src/locales/en.ts`. Não existe serviço remoto de perfis ou redes sociais.
+Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referências tipadas de cargo/categoria/biografia, imagem opcional, ligações HTTPS confirmadas, liderança e ordem editorial. Os dois membros da direcção e Imran têm retratos locais; os outros cinco colaboradores usam `image: null`, entradas tipográficas na lista e monogramas no diálogo de perfil. Os textos pertencem a `src/locales/pt.ts` e `src/locales/en.ts`. Não existe serviço remoto de perfis ou redes sociais.
 
 | Caminho | Responsabilidade | Regra de alteração |
 |---|---|---|
@@ -132,6 +132,7 @@ Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referência
 | `plans/138-retratos-reais-e-equipa-sem-fotos.md` | substituição concluída dos retratos da direcção e apresentação dos colaboradores sem fotografias |
 | `plans/139-retrato-imran-jafar.md` | associação concluída do retrato fornecido a Imran, mantendo os restantes colaboradores sem fotografia |
 | `plans/140-integracao-landing-main.md` | integração local concluída dos Planos 135–139 em `main`, sem push ou publicação |
+| `plans/141-colaboradores-editoriais-cinco-mais-imran.md` | redesenho concluído de cinco perfis tipográficos em fila e retrato de Imran em área separada |
 | `prompts/` | normas e modelos de prompts |
 
 ## Publicação

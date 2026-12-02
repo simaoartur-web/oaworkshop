@@ -479,7 +479,6 @@ const en = {
         practice: "Multidisciplinary team",
         discoverTeam: "Discover our team",
         closeTeam: "Close team",
-        collaboratorsLeft: "Our team",
         collaboratorsRight: "Our collaborators",
         viewProfile: "View profile",
         openProfile: "View profile for {{name}}",

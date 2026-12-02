@@ -5,10 +5,11 @@ import TeamAvatar from './TeamAvatar';
 
 interface Props {
     member: Member;
+    sequence?: number;
     onOpen: (id: string, trigger: HTMLButtonElement) => void;
 }
 
-const TeamMember = ({ member, onOpen }: Props) => {
+const TeamMember = ({ member, sequence, onOpen }: Props) => {
     const { t } = useTranslation();
     const initials = getTeamInitials(member.name);
     const hasPortrait = Boolean(member.image?.src.trim());
@@ -58,14 +59,19 @@ const TeamMember = ({ member, onOpen }: Props) => {
     }
 
     return (
-        <article className="team-member team-member--collaborator relative flex h-full min-w-0 flex-col items-start">
-            <TeamAvatar
-                name={member.name}
-                image={member.image}
-                variant="cutout"
-                className="team-avatar--collaborator"
-            />
-            <div className="team-member-body team-member-body--collaborator flex w-full min-w-0 flex-1 flex-col items-start">
+        <article className={`team-member team-member--collaborator relative min-w-0 ${hasPortrait ? 'team-member--collaborator-portrait' : 'team-member--collaborator-text'}`}>
+            {hasPortrait ? (
+                <TeamAvatar
+                    name={member.name}
+                    image={member.image}
+                    className="team-avatar--collaborator-portrait"
+                />
+            ) : sequence !== undefined ? (
+                <span aria-hidden="true" className="team-member-sequence">
+                    {String(sequence).padStart(2, '0')}
+                </span>
+            ) : null}
+            <div className="team-member-body team-member-body--collaborator flex min-w-0 flex-1 flex-col items-start">
                 <h4 className="team-member-name team-member-name--collaborator">
                     {member.name}
                 </h4>

@@ -94,6 +94,7 @@ Uma alteração material ao âmbito, riscos ou decisões invalida a aprovação 
 | 138 | CONCLUÍDO | `138-retratos-reais-e-equipa-sem-fotos.md` |
 | 139 | CONCLUÍDO | `139-retrato-imran-jafar.md` |
 | 140 | CANÓNICO | `140-integracao-landing-main.md` |
+| 141 | CONCLUÍDO | `141-colaboradores-editoriais-cinco-mais-imran.md` |
 
 ## Roteiro proposto
 

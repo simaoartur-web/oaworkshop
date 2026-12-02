@@ -479,7 +479,6 @@ const pt = {
         practice: "Equipa multidisciplinar",
         discoverTeam: "Conhecer a equipa",
         closeTeam: "Fechar equipa",
-        collaboratorsLeft: "A nossa equipa",
         collaboratorsRight: "Os nossos colaboradores",
         viewProfile: "Ver perfil",
         openProfile: "Ver perfil de {{name}}",

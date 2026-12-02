@@ -159,16 +159,10 @@ const TeamSection = () => {
                         >
                             <div className="team-collaborators-band">
                                 <div className="team-box-header">
-                                    <h3
-                                        id="team-practice"
-                                        className="team-box-label team-box-label--accent"
-                                    >
-                                        {t('team.collaboratorsLeft')}
+                                    <h3 id="team-practice" className="team-box-label team-box-label--accent">
+                                        {t('team.collaboratorsRight')}
                                     </h3>
                                     <span aria-hidden="true" className="team-subheading-line" />
-                                    <p className="team-box-label team-box-label--muted">
-                                        {t('team.collaboratorsRight')}
-                                    </p>
                                 </div>
 
                                 <ul
@@ -189,9 +183,9 @@ const TeamSection = () => {
                                                 delay: reducedMotion ? 0 : index * 0.045,
                                                 ease: [0.22, 1, 0.36, 1],
                                             }}
-                                            className="min-w-0"
+                                            className={`team-collaborator-item min-w-0${member.image?.src ? ' team-collaborator-item--portrait' : ''}`}
                                         >
-                                            <TeamMember member={member} onOpen={openProfile} />
+                                            <TeamMember member={member} sequence={index + 1} onOpen={openProfile} />
                                         </motion.li>
                                     ))}
                                 </ul>
