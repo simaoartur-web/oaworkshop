@@ -251,47 +251,64 @@
     gap: 1.75rem;
 }
 
-@media (min-width: 768px) {
-    .team-leadership-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 2.25rem;
-    }
+.team-leadership-grid > li {
+    display: flex;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
     .team-leadership-grid {
-        gap: 3.5rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
     }
 }
 
 /* Member Cards — Leadership vs Collaborator */
 .team-member--leadership {
     display: flex;
+    width: 100%;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.15rem;
+    gap: 1.25rem;
     padding: 1.25rem;
-    border-radius: 0.9rem;
-    border: 1px solid rgba(237, 125, 49, 0.18);
-    background: linear-gradient(145deg, rgba(18, 14, 11, 0.72) 0%, rgba(10, 8, 7, 0.55) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0.5rem;
+    background: rgba(5, 5, 5, 0.58);
+    transition: border-color 180ms ease;
+}
+
+.team-member-body--leadership {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 @media (min-width: 640px) {
     .team-member--leadership {
         display: grid;
-        grid-template-columns: 10.25rem minmax(0, 1fr);
-        align-items: center;
+        grid-template-columns: 10rem minmax(0, 1fr);
+        align-items: stretch;
         gap: 1.5rem;
-        padding: 0;
-        border: 0;
-        background: transparent;
+        padding: 1rem;
+    }
+
+    .team-member-body--leadership {
+        padding-block: 0.35rem;
     }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
     .team-member--leadership {
-        grid-template-columns: 11.75rem minmax(0, 1fr);
-        gap: 1.85rem;
+        grid-template-columns: 11rem minmax(0, 1fr);
+        gap: 1.75rem;
+        padding: 1.25rem;
+    }
+}
+
+@media (min-width: 1200px) {
+    .team-member--leadership {
+        grid-template-columns: 9.5rem minmax(0, 1fr);
+        gap: 1.4rem;
     }
 }
 
@@ -318,7 +335,8 @@
 }
 
 .team-member-name--leadership {
-    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2vw, 1.85rem);
     line-height: 1.18;
 }
 
@@ -335,9 +353,15 @@
 }
 
 .team-member-role--leadership {
-    margin-top: 0.45rem;
+    margin-top: 0.55rem;
+    margin-bottom: 0.75rem;
     font-size: 0.875rem;
     line-height: 1.48;
+}
+
+.team-member-role--leadership p:first-child {
+    color: #e57c35;
+    font-weight: 500;
 }
 
 .team-member-role--collaborator {
@@ -353,17 +377,21 @@
     width: 100%;
 }
 
-.team-member--collaborator-text {
+.team-member--collaborator {
     display: flex;
-    min-height: 10.5rem;
+    width: 100%;
+    min-height: 11.75rem;
     flex-direction: column;
     align-items: flex-start;
-    padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0.5rem;
+    background: rgba(5, 5, 5, 0.58);
+    transition: border-color 180ms ease;
 }
 
 .team-member-sequence {
-    margin-bottom: 1.3rem;
+    margin-bottom: 1.15rem;
     font-family: var(--font-serif);
     font-size: 0.82rem;
     line-height: 1;
@@ -371,26 +399,21 @@
 }
 
 .team-member--collaborator-portrait {
-    display: flex;
-    width: min(100%, 32rem);
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.5rem;
-    margin-inline: auto;
+    gap: 1rem;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
     .team-member--collaborator-portrait {
         display: grid;
-        grid-template-columns: 8.5rem minmax(0, 1fr);
+        grid-template-columns: 5.75rem minmax(0, 1fr);
         align-items: center;
-        gap: 1.75rem;
+        gap: 1rem;
     }
 }
 
 .team-member-divider {
     display: block;
-    margin: 0.75rem 0 0.35rem;
+    margin: auto 0 0.35rem;
     width: 4.5rem;
     height: 1px;
     background: rgba(255, 255, 255, 0.16);
@@ -418,27 +441,43 @@
 }
 
 .team-avatar--leadership {
-    width: 8.75rem;
-    aspect-ratio: 1 / 1;
+    width: 9rem;
+    aspect-ratio: 4 / 5;
+    align-self: start;
+    border-radius: 0.25rem;
+    border-color: rgba(255, 255, 255, 0.16);
+    background: #050505;
+    box-shadow: none;
     font-size: 2.25rem;
 }
 
 @media (min-width: 640px) {
     .team-avatar--leadership {
         width: 100%;
-        aspect-ratio: 1 / 1.02;
+        aspect-ratio: 4 / 5;
         font-size: 2.65rem;
     }
 }
 
+.team-avatar--leadership .team-avatar-glow,
+.team-avatar--leadership .team-avatar-grid {
+    display: none;
+}
+
 .team-avatar--collaborator-portrait {
-    width: 8.5rem;
+    width: clamp(6.5rem, 30vw, 8.5rem);
     aspect-ratio: 4 / 5;
     border-radius: 0.125rem;
     border-color: var(--color-terracota);
     background: #050505;
     box-shadow: none;
     font-size: 1.75rem;
+}
+
+@media (min-width: 768px) {
+    .team-avatar--collaborator-portrait {
+        width: 5.75rem;
+    }
 }
 
 .team-avatar--collaborator-portrait .team-avatar-glow,
@@ -592,11 +631,11 @@
     min-height: 2.75rem;
     padding: 0.6rem 1.35rem;
     border-radius: 0.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(255, 255, 255, 0.03);
-    color: #e5e2dd;
+    border: 1px solid var(--color-terracota);
+    background: var(--color-terracota);
+    color: #ffffff;
     font-size: 0.8125rem;
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: 0.04em;
     cursor: pointer;
     transition:
@@ -606,12 +645,12 @@
 }
 
 .team-discover-btn:focus-visible {
-    outline: 2px solid #ed7d31;
+    outline: 2px solid #ffffff;
     outline-offset: 4px;
 }
 
 .team-discover-icon {
-    color: #ed7d31;
+    color: #ffffff;
     transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -660,51 +699,54 @@
 .team-collaborators-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
+    gap: 1rem;
 }
 
-.team-collaborator-item--portrait {
-    grid-column: 1 / -1;
-    padding-top: 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
+.team-collaborators-grid > li {
+    display: flex;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 430px) {
     .team-collaborators-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 2rem 1.5rem;
+        gap: 1rem;
     }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 768px) {
     .team-collaborators-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
     }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1280px) {
     .team-collaborators-grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 2.25rem 1.5rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem;
+    }
+
+    .team-collaborators-grid > li:nth-child(5) {
+        grid-column: 2;
+    }
+
+    .team-collaborators-grid > li:nth-child(6) {
+        grid-column: 3;
     }
 }
 
 /* Hover States */
 @media (hover: hover) {
+    .team-member--leadership:hover,
+    .team-member--collaborator:hover {
+        border-color: rgba(237, 125, 49, 0.5);
+    }
+
     .team-member:hover .team-profile-trigger {
         color: #ffffff;
     }
 
     .team-member:hover .team-profile-trigger--collaborator {
         color: #ffffff;
-    }
-
-    .team-member--leadership:hover .team-avatar {
-        border-color: rgba(237, 125, 49, 0.65);
-        box-shadow:
-            0 16px 36px rgba(0, 0, 0, 0.58),
-            0 0 22px rgba(237, 125, 49, 0.16),
-            inset 0 0 26px rgba(237, 125, 49, 0.14);
     }
 
     .team-member:hover .team-avatar-monogram {
@@ -717,8 +759,7 @@
     }
 
     .team-discover-btn:hover {
-        border-color: rgba(237, 125, 49, 0.72);
-        background: rgba(237, 125, 49, 0.08);
+        border-color: rgba(255, 255, 255, 0.8);
         color: #ffffff;
     }
 
@@ -829,6 +870,8 @@
 
     .team-profile-trigger,
     .team-profile-arrow,
+    .team-member--leadership,
+    .team-member--collaborator,
     .team-avatar,
     .team-avatar-monogram,
     .team-avatar-image,
