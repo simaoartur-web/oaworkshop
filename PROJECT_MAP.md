@@ -134,6 +134,7 @@ Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referência
 | `plans/140-integracao-landing-main.md` | integração local concluída dos Planos 135–139 em `main`, sem push ou publicação |
 | `plans/141-colaboradores-editoriais-cinco-mais-imran.md` | redesenho concluído de cinco perfis tipográficos em fila e retrato de Imran em área separada |
 | `plans/142-dm-01-1-refinamento-editorial-our-team.md` | refinamento concluído dos cards da direcção e grelha 4+2 de colaboradores, com elementos globais protegidos |
+| `plans/143-publicacao-dm-01-1-main.md` | integração em main e publicação dos Planos 135–142 no GitHub Pages; em execução |
 | `prompts/` | normas e modelos de prompts |
 
 ## Publicação

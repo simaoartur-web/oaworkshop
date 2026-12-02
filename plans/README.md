@@ -96,6 +96,7 @@ Uma alteração material ao âmbito, riscos ou decisões invalida a aprovação 
 | 140 | CANÓNICO | `140-integracao-landing-main.md` |
 | 141 | CONCLUÍDO | `141-colaboradores-editoriais-cinco-mais-imran.md` |
 | 142 | CONCLUÍDO | `142-dm-01-1-refinamento-editorial-our-team.md` |
+| 143 | EM EXECUÇÃO | `143-publicacao-dm-01-1-main.md` |
 
 ## Roteiro proposto
 
