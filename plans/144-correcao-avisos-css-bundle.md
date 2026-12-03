@@ -1,6 +1,6 @@
 # Plano 144 — Correcção dos avisos de CSS e do bundle JavaScript
 
-> **Estado:** CONCLUÍDO — aguarda decisão de integração
+> **Estado:** CANÓNICO — integrado e publicado pelo Plano 145
 > **Data:** 2026-12-03
 > **Branch prevista:** `codex/fix-avisos-css-bundle`, a partir de `main` actualizado
 > **Aprovação:** concedida em 2026-12-03; a referência do utilizador terminou em `.m`, interpretada como lapso tipográfico para o único Plano 144 existente
@@ -58,3 +58,4 @@ Eliminar os dois avisos distintos do build de produção: a regra CSS inválida 
 - `npm run lint`, `npm run build`, `npm test` (49/49) e `git diff --check` passaram. O build manteve 64 rotas, 5 URLs canónicos no sitemap e deixou de emitir os avisos de CSS inválido e bloco JS grande. O aviso Browserslist permanece, tal como planeado. Os testes ainda imprimem a porta WebSocket 24678 ocupada, sem falhas.
 - QA em preview do build final: PT e EN, larguras de 375, 768 e 1440 px sem overflow; hero e regras tipográficas sem alteração visível; modal de projecto carregou sob pedido, fechou com `Escape` e devolveu o foco. Consola sem avisos/erros nas interacções verificadas. O hash da alteração local do Plano 135 no workspace original permaneceu igual.
 - Sem merge, push ou publicação. A branch candidata é `codex/fix-avisos-css-bundle`.
+- 2026-12-03: o Plano 145, aprovado separadamente, integrou esta branch em `main` e confirmou a publicação do build no domínio principal.

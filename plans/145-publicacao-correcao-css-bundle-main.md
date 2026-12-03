@@ -1,6 +1,6 @@
 # Plano 145 — Publicação da correcção de CSS e bundle em main
 
-> **Estado:** EM EXECUÇÃO — publicação aprovada
+> **Estado:** CANÓNICO — integrado e publicado
 > **Data:** 2026-12-03
 > **Branch candidata:** `codex/fix-avisos-css-bundle` (`4acc3f3` antes deste plano)
 > **Destino:** `main` → `origin/main` → GitHub Actions → GitHub Pages em `https://www.oa-workshop.com/`
@@ -42,3 +42,9 @@ Integrar e publicar a correcção concluída no Plano 144. O utilizador declarou
 
 - Preparação: `origin/main` remoto em `af60993`; `codex/fix-avisos-css-bundle` em `4acc3f3`; fast-forward possível. Aprovação identificada recebida.
 - Pré-verificação em 2026-12-03: `npm run lint`, `npm run build` e `npm test` passaram (49/49 testes; 64 rotas). CSS 108,07 kB; blocos JS de 341,70, 191,82 e 5,80 kB, sem os dois avisos visados. Permanecem o aviso Browserslist e as mensagens de porta WebSocket 24678 ocupada nos testes, sem falhas. `git diff --check` passou.
+- Após a aprovação, repetidos `npm run lint`, `npm run build` e `npm test`: todos passaram, com 49/49 testes e 64 rotas. `git diff --check` passou; não foram encontrados nomes de ficheiros privados no diff nem entre os ficheiros versionados. `origin/main` permanecia em `af60993`; o Plano 135 local preservou o SHA-256 indicado acima.
+- Integração em worktree próprio por fast-forward, de `af60993` para `16ee90a`, sem conflitos. Push normal de `main` para `origin/main` concluído, SHA remoto confirmado em `16ee90a6cf52ff57fc2ac801b4e26ef813d296e3`. A branch candidata permaneceu disponível e o Plano 135 local manteve o hash.
+- [Workflow GitHub Pages n.º 47109544327](https://github.com/simaoartur-web/oaworkshop/actions/runs/47109544327) concluído com sucesso para `16ee90a`. `/pt/` e `/en/` responderam HTTP 200 e serviram `index-CtMH4GuY.css`, `index-CRDzlm_Y.js` e `react-core-LpTQ6PvD.js`, iguais aos nomes do build candidato.
+- Os quatro recursos publicados responderam HTTP 200: CSS 108 072 bytes; JS principal 341 697 bytes, React 191 817 bytes e modal 5 797 bytes. O CSS remoto não contém `var(--tracking-*)` e mantém as referências reais `--tracking-hero-*`.
+- No navegador público, PT e EN abriram; o modal de projecto abriu no computador e no telemóvel a 375 px, fechou com `Escape` e restituiu o foco no computador. Sem deslocação horizontal no telemóvel nem avisos/erros de consola observados. O build continua a emitir apenas o aviso Browserslist fora do âmbito; os testes mostram a porta WebSocket 24678 ocupada, sem falhas.
+- Este registo final é exclusivamente documental e será integrado e publicado a seguir; confirmar o segundo workflow e o SHA remoto antes de encerrar.
