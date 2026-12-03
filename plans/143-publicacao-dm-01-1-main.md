@@ -1,6 +1,6 @@
 # Plano 143 — Integração e publicação de DM-01.1 em main
 
-> **Estado:** EM EXECUÇÃO
+> **Estado:** CANÓNICO — integrado e publicado
 > **Data:** 2026-12-03
 > **Branch candidata:** `codex/dm-01-1-our-team-refinement` (`6c55fc9` antes do registo deste plano)
 > **Destino:** `main` → `origin/main` → GitHub Actions → GitHub Pages em `https://www.oa-workshop.com/`
@@ -45,4 +45,7 @@ Integrar a branch candidata em `main`, enviar `main` para o GitHub e confirmar q
 - Preparação em 2026-12-03: `npm run lint`, `npm run build` e `npm test` passaram (49/49 testes; 64 rotas pré-renderizadas). `git diff --check` passou. A busca por ficheiros `.env`, credenciais e segredos versionados nos nomes de ficheiros não devolveu resultados. Mantêm-se os avisos conhecidos de Browserslist, token CSS gerado, bloco JavaScript de 538,70 kB e porta WebSocket 24678 ocupada durante os testes, sem falhas.
 - Verificação visual da candidata do Plano 142: PT/EN de 320 a 1920 px, com capturas de 375, 768 e 1440 px, retratos carregados, teclado e consola sem erros; a publicação será verificada novamente no domínio final.
 - Aprovação: recebida em resposta directa ao pedido que identificava este plano, sem outras opções em discussão.
-- Execução: em curso; remota confirmada em `e468fe7`, sem divergência, e alteração local do Plano 135 intacta.
+- 2026-12-03: criado worktree separado de `main`; fast-forward de `13c5b8d` para `407e20a`, sem conflitos. Push normal para `origin/main` concluído; SHA remoto confirmado em `407e20a`. A branch candidata permaneceu disponível e a alteração local do Plano 135 conservou o SHA-256 indicado acima.
+- Publicação inicial: [workflow GitHub Pages n.º 46998987996](https://github.com/simaoartur-web/oaworkshop/actions/runs/46998987996) concluído com sucesso para `407e20a`. O workflow assinalou apenas a depreciação de Node.js 20 nas versões actuais das GitHub Actions; não houve falha de build ou deploy.
+- Verificação pública: `https://www.oa-workshop.com/pt/` e `/en/` responderam HTTP 200 e serviram o mesmo CSS de produção (`index-BGElLyVh.css`) gerado pelo build candidato. No navegador, PT e EN apresentaram a direcção conjunta, os seis colaboradores e os três retratos carregados; botão de expansão e perfil de Imran abriram e fecharam. A 375, 768 e 1440 px, as grelhas tiveram respectivamente uma, duas e quatro colunas, com Neide e Imran centrados na segunda fila do desktop; sem deslocação horizontal ou avisos/erros na consola verificada.
+- Este registo final é um commit apenas documental, a integrar e publicar de seguida. O conteúdo CSS e os recursos do site não se alteram nesse commit; confirmar o segundo workflow e o SHA remoto antes de encerrar.
