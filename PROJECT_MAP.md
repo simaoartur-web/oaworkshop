@@ -135,6 +135,7 @@ Equipa: `src/data/team.ts` contém identificadores, nomes públicos, referência
 | `plans/141-colaboradores-editoriais-cinco-mais-imran.md` | redesenho concluído de cinco perfis tipográficos em fila e retrato de Imran em área separada |
 | `plans/142-dm-01-1-refinamento-editorial-our-team.md` | refinamento concluído dos cards da direcção e grelha 4+2 de colaboradores, com elementos globais protegidos |
 | `plans/143-publicacao-dm-01-1-main.md` | integração canónica e publicação dos Planos 135–142 no GitHub Pages, com verificação no domínio principal |
+| `plans/144-correcao-avisos-css-bundle.md` | correcção concluída em branch dos avisos de CSS inválido e bloco JavaScript acima de 500 kB; sem publicação |
 | `prompts/` | normas e modelos de prompts |
 
 ## Publicação

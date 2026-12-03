@@ -1,6 +1,6 @@
 import { Routes, Route, useLocation, type Location } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
@@ -9,9 +9,10 @@ import About from './pages/About';
 import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
 import NotFound from './pages/NotFound';
-import PortfolioProjectModal from './components/home/PortfolioProjectModal';
 import DocumentHead from './seo/DocumentHead';
 import { getLanguageFromPathname } from './seo/routes';
+
+const PortfolioProjectModal = lazy(() => import('./components/home/PortfolioProjectModal'));
 
 interface LocationState {
     backgroundLocation?: Location;
@@ -112,11 +113,13 @@ function App() {
                 </AnimatePresence>
 
                 {backgroundLocation && (
-                    <Routes>
-                        <Route path="/projects/:id" element={<PortfolioProjectModal />} />
-                        <Route path="/en/projects/:id" element={<PortfolioProjectModal />} />
-                        <Route path="/pt/projects/:id" element={<PortfolioProjectModal />} />
-                    </Routes>
+                    <Suspense fallback={null}>
+                        <Routes>
+                            <Route path="/projects/:id" element={<PortfolioProjectModal />} />
+                            <Route path="/en/projects/:id" element={<PortfolioProjectModal />} />
+                            <Route path="/pt/projects/:id" element={<PortfolioProjectModal />} />
+                        </Routes>
+                    </Suspense>
                 )}
             </main>
 
