@@ -232,6 +232,13 @@ export const pt = {
       railDesc: 'Define a largura inicial da barra lateral de navegação em écrans largos.',
       railExpandedBtn: 'Expandida (264px)',
       railCompactBtn: 'Compacta (72px)',
+      onboardingTitle: 'Guia introdutório do atelier',
+      onboardingDesc:
+        'Reabre o percurso opcional de 4 passos sobre as 11 pranchas, pesquisa rápida e fluxos locais.',
+      onboardingRestartBtn: 'Reativar guia introdutório',
+      onboardingStatusPending: 'Pendente',
+      onboardingStatusCompleted: 'Concluído',
+      onboardingStatusDismissed: 'Ignorado',
       storageAuditTitle: 'Diagnóstico técnico local',
       storageKeysCountSuffix: 'chaves locais',
       storageZeroPassword:

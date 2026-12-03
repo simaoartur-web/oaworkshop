@@ -1,5 +1,5 @@
-import { ArrowUpRight } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useWorkspaceSession } from '../../app/WorkspaceSessionContext';
 import { DEPARTMENTS } from '../../data/fixtures';
@@ -53,6 +53,7 @@ export function TeamPage() {
     [getTeamMemberById, urlMemberParam],
   );
   const [manualMemberId, setManualMemberId] = useState<string | null>(null);
+  const memberDetailRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     document.title = dict.team.pageTitle;
@@ -109,7 +110,10 @@ export function TeamPage() {
     filteredMembers[0] ??
     null;
 
-  const handleSelectMember = (userId: string) => {
+  const handleSelectMember = (
+    userId: string,
+    scrollToDetailOnCompact = false,
+  ) => {
     setManualMemberId(userId);
     setSearchParams(
       (prev) => {
@@ -119,6 +123,21 @@ export function TeamPage() {
       },
       { replace: true },
     );
+
+    if (
+      scrollToDetailOnCompact &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 1023px)').matches
+    ) {
+      const reduced = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+      memberDetailRef.current?.scrollIntoView?.({
+        behavior: reduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
   };
 
   const handleDepartmentFilterChange = (nextDept: 'all' | DepartmentId) => {
@@ -284,29 +303,30 @@ export function TeamPage() {
           </button>
         </section>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* 5-col Directory */}
-          <section
-            aria-label={dict.team.heading}
-            data-testid="team-directory-list"
-            className="lg:col-span-5 border border-white/12 bg-[#0D0D0D] divide-y divide-white/10"
-          >
-            {filteredMembers.map((profile) => {
-              const isSelected = selectedProfile?.user.id === profile.user.id;
-              const isCurrentSession = profile.user.id === currentUser.id;
-              return (
-                <button
-                  key={profile.user.id}
-                  type="button"
-                  onClick={() => handleSelectMember(profile.user.id)}
-                  aria-pressed={isSelected}
-                  data-testid={`team-member-card-${profile.user.id}`}
-                  className={`w-full p-4 text-left border-l-[3px] flex items-start gap-3 transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'border-[#A65D4A] bg-[#181311]'
-                      : 'border-transparent bg-[#0E0E0E] hover:bg-[#151515]'
-                  }`}
-                >
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* 5-col Directory (2-col compact on sm/md to reduce vertical expansion) */}
+            <section
+              aria-label={dict.team.heading}
+              data-testid="team-directory-list"
+              className="lg:col-span-5 border border-white/12 bg-[#0D0D0D] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 divide-y divide-white/10 sm:divide-y-0 lg:divide-y"
+            >
+              {filteredMembers.map((profile) => {
+                const isSelected = selectedProfile?.user.id === profile.user.id;
+                const isCurrentSession = profile.user.id === currentUser.id;
+                return (
+                  <button
+                    key={profile.user.id}
+                    type="button"
+                    onClick={() => handleSelectMember(profile.user.id, true)}
+                    aria-pressed={isSelected}
+                    data-testid={`team-member-card-${profile.user.id}`}
+                    className={`w-full p-3 sm:p-3.5 lg:p-4 text-left border-l-[3px] sm:border-b sm:border-white/10 sm:odd:border-r lg:border-b-0 lg:odd:border-r-0 flex items-start gap-3 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-[#A65D4A] bg-[#181311]'
+                        : 'border-transparent bg-[#0E0E0E] hover:bg-[#151515]'
+                    }`}
+                  >
                   <span className="h-10 w-10 border border-[#A65D4A]/70 bg-[#A65D4A]/16 inline-flex items-center justify-center text-xs font-semibold tracking-wider text-white shrink-0">
                     {profile.user.initials}
                   </span>
@@ -344,9 +364,11 @@ export function TeamPage() {
           {/* 7-col Contextual Member Profile */}
           {selectedProfile && (
             <section
+              ref={memberDetailRef}
+              id="team-member-detail"
               aria-labelledby="team-profile-heading"
               data-testid="team-member-detail"
-              className="lg:col-span-7 border border-white/12 bg-[#111111] p-5 sm:p-6 space-y-5 min-w-0"
+              className="lg:col-span-7 border border-white/12 bg-[#111111] p-5 sm:p-6 space-y-5 min-w-0 scroll-mt-4"
             >
               <div className="pb-4 oa-hairline-b flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-start gap-3.5 min-w-0">
@@ -581,6 +603,54 @@ export function TeamPage() {
                 )}
               </div>
             </section>
+          )}
+          </div>
+
+          {/* Quick Collaborator Selector + Jump-to-Profile bar for Tablet (768px) & Mobile (< lg).
+              Placed after the main grid in DOM order with order-first so 1440px desktop text queries
+              resolve to the visible directory before the hidden <select> options. */}
+          {selectedProfile && (
+            <div
+              data-testid="team-quick-bar"
+              className="order-first lg:hidden border border-white/14 bg-[#121212] p-3 flex flex-col sm:flex-row sm:items-end gap-3"
+            >
+              <div className="flex-1 min-w-0">
+                <label
+                  htmlFor="team-quick-select"
+                  className="block text-[10px] font-mono uppercase tracking-[0.16em] text-[#BDBDBD] mb-1.5"
+                >
+                  {language === 'pt'
+                    ? 'Colaborador seleccionado'
+                    : 'Selected collaborator'}
+                </label>
+                <select
+                  id="team-quick-select"
+                  value={selectedProfile.user.id}
+                  onChange={(event) =>
+                    handleSelectMember(event.target.value, true)
+                  }
+                  className="w-full h-11 min-h-[44px] bg-[#0B0B0B] border border-white/16 px-3 text-xs sm:text-sm text-white focus:border-[#A65D4A] focus:outline-none"
+                >
+                  {filteredMembers.map((profile) => (
+                    <option key={profile.user.id} value={profile.user.id}>
+                      {profile.user.code} · {profile.user.name} (
+                      {profile.allRelatedProjects.length}P ·{' '}
+                      {profile.assignedTasks.length}T)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <a
+                href="#team-member-detail"
+                className="h-11 min-h-[44px] px-3.5 border border-white/18 bg-[#181311] hover:border-[#A65D4A] text-xs font-medium uppercase tracking-[0.14em] text-white inline-flex items-center justify-center gap-1.5 transition-colors shrink-0"
+              >
+                <span>
+                  {language === 'pt' ? 'Ver ficha' : 'Jump to profile'}
+                </span>
+                <ArrowDown size={14} strokeWidth={1.6} aria-hidden="true" />
+              </a>
+            </div>
           )}
         </div>
       )}

@@ -102,9 +102,17 @@ Qualquer agente deve parar imediatamente e publicar `@coordinator [blocked]` per
 
 ---
 
-## 8. Quality Gates Automatizados e Protecção GitHub
+## 8. Quality Gates Automatizados, Regras de Aprovação e Protecção GitHub
 
-- **CI do O+A Workspace:** `.github/workflows/workspace-quality-gate.yml` valida Pull Requests para `codex/f02-integration-preview` e pushes em branches `codex/**` (isolamento do site público, `npm run lint`, `npm run build` + verificação de `0 B` de `vendor-three`/`vendor-r3f`/`vendor-motion` em `dist/index.html`, suite Vitest e `npm audit --omit=dev`).
+- **CI do O+A Workspace:** `.github/workflows/workspace-quality-gate.yml` valida Pull Requests para `codex/f02-integration-preview` e pushes em branches `codex/**` (isolamento do site público, `npm run lint`, `npm run build` + verificação de `0 B` de `vendor-three`/`vendor-r3f`/`vendor-motion` em `dist/index.html`, suite Vitest, `npm audit --omit=dev --audit-level=high` e E2E visual).
+- **Regras Obrigatórias de Quality Gate (Invariantes de Aprovação):**
+  1. Qualquer **`FAIL`** obrigatório implica **`NO-GO`** imediato (nenhuma falha obrigatória pode ser reclassificada como não bloqueante para forçar integração).
+  2. **`SKIPPED`** nunca equivale a **`PASS`**.
+  3. **`NOT EXECUTED`** nunca equivale a **`PASS`**.
+  4. **Resultados locais não substituem checks oficiais** do GitHub Actions sobre o HEAD do PR.
+  5. **Cada aprovação deve referenciar explicitamente o commit SHA auditado.**
+  6. **Novas vulnerabilidades ou advisories** descobertos posteriormente podem invalidar aprovações anteriores e exigir nova remediação antes do merge.
+  7. **Alterações de dependências** exigem análise verificada de **segurança**, **compatibilidade funcional** e **performance**.
 - **Protecção de branches recomendada no GitHub:**
   - `main`: push directo bloqueado, PR + aprovação do proprietário obrigatória, sem `force push`, sem eliminação.
   - `codex/f02-integration-preview`: PR obrigatório a partir de `codex/*`, checks do `workspace-quality-gate` obrigatórios, aprovação humana obrigatória, sem `force push`, sem eliminação.

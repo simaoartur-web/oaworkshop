@@ -1,21 +1,22 @@
 # Resumo de Entrega Final — O+A Workspace (Versão Demonstrativa Frontend)
 
-- **Estado do Produto:** **Versão Demonstrativa Oficialmente Encerrada (Fases 00–07)**
-- **Rotas Operacionais:** **`11/11` pranchas activas** + Entrada (`/login`, `/welcome`)
-- **Preview Integrado:** `codex/f02-integration-preview` (merge PR `#3`: `baa57258f1c3accd54ac5856b439d28363229803` · candidato `0e86ee1`)
+- **Estado do Produto:** **Frontend Demonstrativo Completo (Fases 00–07 + Refinamento Fase 08.1–08.5 integradas; Fase 08.6 + 08.6.1 em Quality Gate final no PR `#8` antes da aprovação de encerramento)**
+- **Rotas Operacionais:** **`11/11` pranchas activas** + Entrada (`/login`, `/welcome`) + Onboarding Interactivo Opcional (`oa_workspace_onboarding_v1`)
+- **Preview Integrado:** `codex/f02-integration-preview` (baseline `b94e9ed` ← candidato final `codex/f086-integration-candidate`)
 - **Isolamento do Website Público:** `origin/main` (`e468fe7cb043844855c529477616f6e873c45190`) e website público `oaworkshop` **100% intocados**
-- **Relatórios Fase 07:** [07-E2E-01-agent-b.md](agent-reports/phase-07/07-E2E-01-agent-b.md) · [07-QA-01-agent-d.md](agent-reports/phase-07/07-QA-01-agent-d.md)
+- **Relatórios de Referência:** Fase 07 ([07-E2E-01](agent-reports/phase-07/07-E2E-01-agent-b.md) · [07-QA-01](agent-reports/phase-07/07-QA-01-agent-d.md)) · Fase 08.6 ([08-6-ONBOARDING-01](agent-reports/phase-08/08-6-ONBOARDING-01-agent-a.md) · [08-6-RESPONSIVE-01](agent-reports/phase-08/08-6-RESPONSIVE-01-agent-b.md) · [08-6-3D-A11Y-01](agent-reports/phase-08/08-6-3D-A11Y-01-agent-c.md) · [08-6-QA-FINAL-01](agent-reports/phase-08/08-6-QA-FINAL-01-agent-d.md)) · Fase 08.6.1 ([08-6-1-SEC-01](agent-reports/phase-08/08-6-1-SEC-01-agent-a.md) · [08-6-1-COMPAT-01](agent-reports/phase-08/08-6-1-COMPAT-01-agent-b.md) · [08-6-1-PERF-01](agent-reports/phase-08/08-6-1-PERF-01-agent-c.md) · [08-6-1-QA-01](agent-reports/phase-08/08-6-1-QA-01-agent-d.md))
+- **Planeamento Futuro Preservado (Não Implementado):** [BACKEND_FOUNDATION_BLUEPRINT.md](BACKEND_FOUNDATION_BLUEPRINT.md) · [PRODUCT_EVOLUTION_ROADMAP.md](PRODUCT_EVOLUTION_ROADMAP.md) · [INTEGRATION_FUTURE.md](INTEGRATION_FUTURE.md)
 
 ---
 
 ## 1. Síntese Executiva
 
-O **O+A Workspace** conclui integralmente o seu ciclo de desenvolvimento **Front-end Demonstrativo Autónomo** (Fases 00 a 07), oferecendo um ambiente interno editorial e arquitectónico bilingue (**PT / EN**) para a **O+A Arquitectos e Planeadores** (Maputo e Milão):
+O **O+A Workspace** conclui integralmente o seu ciclo de desenvolvimento **Front-end Demonstrativo Autónomo** (Fases 00–07 e Refinamento UX/UI Fase 08.1–08.6.1), oferecendo um ambiente interno editorial e arquitectónico bilingue (**PT / EN**) para a **O+A Arquitectos e Planeadores** (Maputo e Milão):
 
-- **11/11 pranchas operacionais** em `WorkspaceShell` persistente com rail colapsável, drawer móvel acessível, pesquisa global pré-normalizada (`0` leituras de `localStorage` por tecla) e centro de notificações demo.
+- **11/11 pranchas operacionais** em `WorkspaceShell` persistente com rail colapsável, drawer móvel acessível, pesquisa global pré-normalizada (`0` leituras de `localStorage` por tecla), centro de notificações demo (`44px`) e onboarding interactivo opcional de 4 passos (`oa_workspace_onboarding_v1`).
 - **Domínio canónico unificado e sincronizado** (`projectLibraryRepository`, `tasksRepository`, `technicalLibraryRepository`, `publicationsRepository`, `DEPARTMENTS`, `DEMO_USERS`) com snapshots imutáveis, sincronização `StorageEvent` cross-tab, tratamento atómico de `QuotaExceededError` e limpeza completa em `resetAllDemoData()`.
-- **Visualizador 3D WebGL isolado** (`.glb`/`.gltf` em memória de sessão + distinção documental `.skp`), mantendo **`0 B`** de `vendor-three`, `vendor-r3f` e `vendor-motion` no preload inicial (`dist/index.html`).
-- **Qualidade verificada:** `npm run lint` (`0` erros/avisos), `npm run build` (`2 812` módulos), `19/19` suites / `133/133` testes Vitest PASS, `npm audit --omit=dev --audit-level=high` (`0` vulnerabilidades), `npm run test:e2e` (`11/11` áreas operacionais + `375px`/`768px`/`1440px`) PASS e validação real em Chromium dos `6/6` perfis demonstrativos (`0` P0 · `0` P1 · `0` P2).
+- **Visualizador 3D WebGL isolado** (`.glb`/`.gltf` em memória de sessão + distinção documental `.skp`, modo imersivo e painéis recolhíveis), mantendo **`0 B`** de `vendor-three`, `vendor-r3f` e `vendor-motion` no preload inicial (`dist/index.html`).
+- **Qualidade e Segurança verificadas (Fase 08.6.1):** `npm run lint` (`0` erros/avisos), `npm run build` (`2 824` módulos, `0.00 kB` delta de segurança), `24/24` suites / `166/166` testes Vitest PASS, remediação cirúrgica de `CVE-2026-137199` / `GHSA-ghv9-86vm-4v8m` (`cross-spawn@7.0.6` → `7.1.2` em `package-lock.json`, **`0` vulnerabilidades** em `npm audit --omit=dev --audit-level=high`), `npm run test:e2e` (`11/11` áreas operacionais + `375px`/`768px`/`1440px`) PASS e validação real em Chromium dos `6/6` perfis demonstrativos (`0` P0 · `0` P1 · `0` P2). Dívida de `devDependencies` (`vitest`/`tinypool`, `ws`, `typescript-eslint`/`minimatch`) documentada para plano separado sem exposição em runtime de produção.
 
 ---
 
@@ -65,7 +66,7 @@ npm ci
 npm run dev       # Servidor local Vite
 npm run lint      # ESLint (0 erros / 0 avisos)
 npm run build     # TypeScript + Vite build de produção
-npm run test      # Vitest (19/19 suites · 133/133 testes)
+npm run test      # Vitest (24/24 suites · 166/166 testes)
 npm run test:e2e  # Playwright E2E (11/11 áreas + 1440px / 768px / 375px)
 ```
 
