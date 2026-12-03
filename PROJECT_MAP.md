@@ -173,12 +173,14 @@
 | `docs/agent-reports/phase-06/` | relatórios técnicos publicados da Fase 06 (`06-DATA-01`, `06-FE-01`, `06-QA-01`) |
 | `plans/020-phase-07-validation-and-final-delivery.md` | plano da Fase 07: Validação transversal (`11/11` rotas, `6/6` perfis, matriz de evidências) e entrega final |
 | `docs/agent-reports/phase-07/` | relatórios técnicos publicados da Fase 07 (`07-E2E-01`, `07-QA-01`) |
-| `docs/DELIVERY_SUMMARY.md` | resumo final de entrega da versão demonstrativa O+A Workspace (matriz de evidências `11/11`, `6` perfis, execução local e limitações demo) |
-| `plans/021-phase-08-product-refinement-and-user-experience.md` | plano da Fase 08: Product Refinement & User Experience (matriz `R-01`..`R-15`, evidências `1440`/`768`/`375` PT/EN e missões incrementais `08.2`–`08.6`) |
+| `docs/DELIVERY_SUMMARY.md` | resumo final de entrega da versão demonstrativa O+A Workspace (Fases 00–08.6.1 concluídas, matriz de evidências `11/11`, `6` perfis, execução local e limitações demo) |
+| `docs/FRONTEND_FINAL_BASELINE.md` | referência canónica final do frontend demonstrativo (`codex/f02-integration-preview` · `e7f2fc3`, fases `00`–`08.6.1`, contratos, métricas, dívida técnica e pré-requisitos para o futuro RFC da Fase 09) |
+| `plans/021-phase-08-product-refinement-and-user-experience.md` | plano da Fase 08: Product Refinement & User Experience (`08.1`–`08.6.1` CONCLUÍDAS, matriz `R-01`..`R-15` e encerramento formal) |
+| `plans/022-dev-dependency-maintenance-plan.md` | plano documental separado (proposto, não autorizado) para manutenção de `devDependencies` em duas ondas (Onda A não-major `ws`/`minimatch`/`typescript-eslint`; Onda B major controlada `vitest`/`tinypool`/`@vitest/mocker`) |
 | `docs/PRODUCT_EVOLUTION_ROADMAP.md` | roadmap estratégico futuro das Fases 09–14 (Backend/RFC, Auth/RBAC, Gestão Documental/3D, Colaboração & Google Calendar, Pipeline Editorial e Produção) |
 | `docs/BACKEND_FOUNDATION_BLUEPRINT.md` | blueprint tecnológico aprovado para planeamento futuro da Fase 09 (NestJS + Fastify, Supabase PostgreSQL/Auth/Storage/Realtime, PWA; apenas planeamento, sem implementação autorizada) |
 | `docs/agent-ops/PARALLEL_EXECUTION_GOVERNANCE.md` | Parallel Execution Governance v1.0 (DAG, propriedade exclusiva de ficheiros, papéis adaptativos por excepção autorizada e protocolo paralelo) |
-| `docs/agent-reports/phase-08/` | relatórios técnicos publicados da Fase 08 (`08-PLAN-01`, `08-2-*`, `08-3-*`, `08-4-*`, `08-5-*`, `08-6-ONBOARDING-01`, `08-6-RESPONSIVE-01`, `08-6-3D-A11Y-01`, `08-6-QA-FINAL-01*`, `08-6-1-SEC-01`, `08-6-1-COMPAT-01`, `08-6-1-PERF-01`, `08-6-1-QA-01`) |
+| `docs/agent-reports/phase-08/` | relatórios técnicos publicados da Fase 08 (`08-PLAN-01`, `08-2-*`, `08-3-*`, `08-4-*`, `08-5-*`, `08-6-ONBOARDING-01`, `08-6-RESPONSIVE-01`, `08-6-3D-A11Y-01`, `08-6-QA-FINAL-01*`, `08-6-1-SEC-01`, `08-6-1-COMPAT-01`, `08-6-1-PERF-01`, `08-6-1-QA-01`, `08-6-1-POSTMERGE-QA-01`) |
 | `docs/audits/phase045-security-qa-final.md` | auditoria independente de segurança e QA da Fase 04.5 (Gemini D · `codex/f045-security-qa-final`) |
 | `docs/agent-reports/phase-045/` | relatórios técnicos publicados da Missão 1 Swarm (`045-ARCH-01-agent-a.md`, `045-UX-01-agent-b.md`, `045-PERF-01-agent-c.md`, `045-QA-01-agent-d.md`) |
 | `docs/agent-reports/phase-0451/` | relatórios técnicos publicados da Fase 04.5.1 (`0451-DATA-01-agent-a.md`, `0451-FE-01-agent-b.md`, `0451-PERF-01-agent-c.md`, `0451-QA-01-agent-d.md`) |

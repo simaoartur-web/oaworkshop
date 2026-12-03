@@ -1,8 +1,8 @@
 # Roadmap de Evolução de Produto — O+A Workspace (Fases 09–14)
 
 - **Estado:** **DOCUMENTO ESTRATÉGICO DE REFERÊNCIA** *(nenhuma fase abaixo está autorizada ou em execução; cada fase exigirá RFC/plano próprio e aprovação humana expressa)*
-- **Linha de Base Canónica:** `codex/f02-integration-preview` (`1abaa9d` — Versão Demonstrativa Fases 00–07 concluída; Fase 08 planeada em `plans/021-phase-08-product-refinement-and-user-experience.md`)
-- **Princípio de Continuidade:** Preservar integralmente o front-end minimalista O+A, os contratos canónicos de domínio e o isolamento estrito face ao website público `oaworkshop` (`main`).
+- **Linha de Base Canónica:** `codex/f02-integration-preview` (`e7f2fc341fe556b177aab7bc597d33e4774d33f1` — Fases 00–08.6.1 concluídas; referência final consolidada em [docs/FRONTEND_FINAL_BASELINE.md](FRONTEND_FINAL_BASELINE.md) e arquitectura alvo registada em [docs/BACKEND_FOUNDATION_BLUEPRINT.md](BACKEND_FOUNDATION_BLUEPRINT.md))
+- **Princípio de Continuidade:** Preservar integralmente o front-end minimalista O+A, os contratos canónicos de domínio e o isolamento estrito face ao website público `oaworkshop` (`main`, cuja evolução é independente e sem alterações oriundas do O+A Workspace).
 
 > [!CAUTION]
 > **Regra Obrigatória de Segurança de Dados:** É **estritamente proibido introduzir dados empresariais reais, dados confidenciais de clientes, ficheiros de obra reais ou PII de colaboradores** no O+A Workspace antes de estarem implementados, auditados e aprovados os controlos de segurança necessários nas Fases 09 e 10 (autenticação corporativa real, autorização RBAC aplicada no servidor, transporte/armazenamento encriptado, segregação de ambientes e trilho de auditoria).

@@ -17,7 +17,7 @@ O **O+A Workspace** é o ambiente digital interno de trabalho da **O+A Arquitect
 | **Fase 05** | Operação de equipa: Módulo 1 (Tarefas `/workspace/tasks` e Calendário `/workspace/calendar`) e Módulo 2 (Departamentos `/workspace/departments`, Equipa `/workspace/team` e Biblioteca Técnica `/workspace/library`) | **Concluída e integrada (`codex/f02-integration-preview` · `b384928`)** |
 | **Fase 06** | Fila editorial de publicação (`/workspace/publications`), pré-visualização local PT/EN, registo de actividade (`/workspace/activity`) e relatórios derivados (`/workspace/reports`) | **Concluída e integrada (`codex/f02-integration-preview` · `9533d38`, 11/11 rotas activas)** |
 | **Fase 07** | Auditoria final UX, WCAG 2.2 AA, performance, i18n, cobertura E2E `11/11`, matriz de evidências e documentação final de entrega | **Concluída e integrada (`codex/f02-integration-preview` · `baa5725`)** |
-| **Fase 08** | Product Refinement & User Experience (`08.1`–`08.5` integradas; `08.6` Mobile/Tablet, Onboarding opcional, 3D/A11y/Perf & QA final + Parallel Governance v1.0 + Backend Blueprint documental) | **Candidato final `codex/f086-integration-candidate` em Quality Gate (aguarda aprovação de merge)** |
+| **Fase 08** | Product Refinement & User Experience (`08.1`–`08.6.1`: Design System, i18n/formatação, UX operacional + palco 3D imersivo, Biblioteca Técnica visual, responsividade `375`/`768`/`1440`, Onboarding opcional 4 passos, remediação `CVE-2026-137199`, Parallel Governance v1.0, Backend Blueprint documental e `FRONTEND_FINAL_BASELINE.md`) | **Concluída e integrada (`codex/f02-integration-preview` · `e7f2fc3`)** |
 
 ## 3. Mapa de Rotas Previstas
 

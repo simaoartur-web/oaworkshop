@@ -145,30 +145,41 @@ A versão demonstrativa do **O+A Workspace** (`11/11` rotas operacionais, `1abaa
   - `08-6-1-COMPAT-01` (`@agent-b`, `T1`, `codex/f0861-compat-agent-b` @ `b60353d`): validação de compatibilidade 3D/WebGL/Upload (`ADR-010`, `.glb`/`.gltf`, rejeição `.skp`, limite `50 MB`, revogação `ObjectURL`, modo imersivo e painéis recolhíveis); `8/8` suites (`60/60` testes Vitest) **PASS** + E2E completo (`11/11` rotas, `375`/`768`/`1440`) **PASS**.
   - `08-6-1-PERF-01` (`@agent-c`, `T1`, `codex/f0861-perf-agent-c` @ `93d9e67`): comparação `64306e0` vs `9907160` com **`0.00 kB` de delta** (hashes Vite 100% idênticos byte-a-byte), **`0 B`** de `vendor-three`/`vendor-r3f`/`ModelViewerStage`/`vendor-motion` em `dist/index.html` e `0` referências a `cross-spawn` em `dist/assets/*.js`.
   - `08-6-1-QA-01` (`@agent-d`, `T1`, `codex/f0861-security-qa-agent-d`): validação integrada final de segurança (`0` prod), dívida `devDependencies`, `166/166` Vitest, `11/11` E2E e matriz rigorosa final (`Executadas` / `Não Aplicáveis` / `Equivalentes Justificadas` / `Não Verificadas`), seguida de validação oficial no GitHub Actions do **PR `#8`** (`quality-gate` + `e2e-visual`).
-- **Estado:** **EM VALIDAÇÃO FINAL (PR `#8` aberto; aguarda QA integrado, CI oficial 100% verde e aprovação humana expressa antes de merge e encerramento da Fase 08).**
+- **Estado:** **CONCLUÍDA** (`PR #8` · merge commit `e7f2fc341fe556b177aab7bc597d33e4774d33f1`, candidato aprovado `eea55326c8fb0dd898e6bef842666cc3b6f61f18`, `0` diff entre candidato e merge commit; CI PR `#8` Run `#46857226069` `quality-gate` PASS + `e2e-visual` PASS; CI pós-merge Run `#47117380387` `quality-gate` PASS + `e2e-visual` `SKIPPED` em `push`; validação pós-merge local `@agent-d` `e4c3c57` `166/166` Vitest + `11/11` E2E PASS em `2026-12-03`).
+
+### Resumo de Encerramento Formal da Fase 08 (`08.1`–`08.6.1`)
+- **Fase 08.1 — Product Planning:** **CONCLUÍDA** (`5edd313`)
+- **Fase 08.2 — Design System & Shell:** **CONCLUÍDA** (`PR #4` · `af9d596`)
+- **Fase 08.3 — Internationalization & Ergonomics:** **CONCLUÍDA** (`PR #5` · `205c1f2`)
+- **Fase 08.4 — Core Operational UX & 3D:** **CONCLUÍDA** (`PR #6` · `e3105b0`)
+- **Fase 08.5 — Structural & Editorial UX:** **CONCLUÍDA** (`PR #7` · `03011b9` / `b94e9ed`)
+- **Fase 08.6 — Responsive Experience & Onboarding:** **CONCLUÍDA** (`PR #8` · `e7f2fc3`)
+- **Fase 08.6.1 — Security & Quality Gate Closure:** **CONCLUÍDA** (`PR #8` · `e7f2fc3`)
+- **Observações da auditoria independente resolvidas documentalmente:** `OBS-0861-01` (descrição PR `#8` actualizada para `eea5532`), `OBS-0861-02` (distinção explícita entre auditoria de produção `PASS / 0` vs auditoria completa concluída com `11` vulnerabilidades remanescentes em `devDependencies`), `OBS-0861-03` (preservação da distinção entre executadas / equivalentes justificadas / N/A / não executadas e ausência de certificação WCAG 2.2 AA integral) e `OBS-0861-04` (dívida técnica registada em `plans/022-dev-dependency-maintenance-plan.md`).
+- **Referência final do Frontend Demonstrativo:** [docs/FRONTEND_FINAL_BASELINE.md](../docs/FRONTEND_FINAL_BASELINE.md) *(não constitui autorização para produção empresarial nem início da Fase 09)*.
 
 ---
 
 ## 5. Critérios Globais e Restrições Invariáveis da Fase 08
 
 1. **Preservação da base demonstrativa (`1abaa9d`):** `11/11` rotas, `6/6` perfis, `PT/EN`, `resetAllDemoData()` e `0` regressões funcionais.
-2. **Design System & WCAG 2.2 AA:** tokens de `docs/DESIGN_SYSTEM.md`, raio `0–2px`, alvos ≥ `44px`, contraste AA e `prefers-reduced-motion`.
+2. **Design System & WCAG 2.2 AA:** tokens de `docs/DESIGN_SYSTEM.md`, raio `0–2px`, alvos ≥ `44px`, contraste AA e `prefers-reduced-motion` *(validação técnica automatizada/DOM ≠ certificação jurídica integral WCAG 2.2 AA)*.
 3. **Performance & Segurança:** `0 B` de `vendor-three`/`vendor-r3f`/`vendor-motion` em `dist/index.html`; `0` leituras de `localStorage` por tecla na Pesquisa Global; `0` novas dependências em `package.json`; segurança WebGL (`ADR-010`) intacta.
-4. **Isolamento absoluto:** `main` (`e468fe7`) e website público `oaworkshop` 100% intocados; zero backend, zero armazenamento remoto, zero Google Calendar.
+4. **Isolamento absoluto:** Zero alterações introduzidas pelo O+A Workspace na branch `main` ou no website público `oaworkshop` (`origin/main` evolui de forma independente — `64b58dd7d042899d339f2b36e5ee18cd082d3f0f` à data de encerramento, após `e468fe7` no início da Fase 08); zero backend, zero armazenamento remoto, zero Google Calendar.
 
 ---
 
 ## 6. Dívida Técnica e Observações Registadas (Sem Alterações Não Autorizadas)
 
-1. **Dependências de Produção (`npm audit --omit=dev --audit-level=high`):**
-   - **Resolvido na Fase 08.6.1 (`9907160`):** `CVE-2026-137199` / `GHSA-ghv9-86vm-4v8m` (`cross-spawn@7.0.6` → `7.1.2` em `package-lock.json`), restaurando **`0 vulnerabilities`** (`exit 0`).
-2. **Dívida Técnica de `devDependencies` (`npm audit --json` completo — `0` exposição em runtime browser; plano de remediação separado):**
-   - **Onda A (não-major controlada, plano futuro dedicado):** `ws` (`1 high`), `typescript-eslint` (`<=8.72.2`) / `minimatch` (`moderate`, lint-time).
-   - **Onda B (major controlada, plano futuro dedicado):** `vitest` (`4.x` → `5.x`) / `tinypool` (`2 critical` em worker/run options) / `@vitest/mocker` (`moderate`), exigindo validação de compatibilidade com `@testing-library/react`, `jsdom` e Node.
-   - **Política:** Proibido executar `npm audit fix --force`; toda e qualquer alteração de dependências exige validação de segurança, compatibilidade e performance.
+1. **Auditoria de Dependências de Produção (`npm audit --omit=dev --audit-level=high`):**
+   - **PASS (`0` vulnerabilidades):** `CVE-2026-137199` / `GHSA-ghv9-86vm-4v8m` resolvida em `9907160` (`cross-spawn@7.0.6` → `7.1.2` em `package-lock.json`).
+2. **Auditoria Completa (`npm audit --json` — Execução Concluída, `11` vulnerabilidades remanescentes em `devDependencies`; `OBS-0861-02`/`04`):**
+   - **Onda A (não-major controlada — [plans/022-dev-dependency-maintenance-plan.md](022-dev-dependency-maintenance-plan.md)):** `ws` (`1 high`), `minimatch` (`moderate`), `typescript-eslint` / `@typescript-eslint/*` (`moderate`).
+   - **Onda B (major controlada — [plans/022-dev-dependency-maintenance-plan.md](022-dev-dependency-maintenance-plan.md)):** `vitest` (`4.x` → `5.x`) / `tinypool` (`2 critical`) / `@vitest/mocker` (`moderate`), exigindo validação de compatibilidade com `jsdom`, `@testing-library/react` e Node.js.
+   - **Política:** Proibido executar `npm audit fix --force`; toda e qualquer alteração de dependências exige aprovação humana e validação de segurança, compatibilidade e performance.
 3. **Avisos de Depreciação:** Anotações de depreciação de runtime nas GitHub Actions e aviso `THREE_CJS_DEPRECATED` (`require("three")`) durante execução de Vitest/jsdom — sem impacto funcional em produção.
 4. **Dimensão de Chunks Vite:** Aviso de minificação sobre `vendor-three` (`798.92 kB` raw / `206.13 kB` gzip > `500 kB`), integralmente mitigado por code-splitting/lazy-loading estrito (`0 B` carregados fora de `/workspace/projects/:id/model`).
 
 ---
 
-> **Próxima acção necessária:** Conclusão do QA final (`08-6-1-QA-01`), validação oficial 100% PASS no GitHub Actions do **PR `#8`** (`quality-gate` + `e2e-visual`) e aprovação humana expressa antes de integrar em `codex/f02-integration-preview` e declarar a **Fase 08** encerrada.
+> **Estado Final:** **FASE 08 CONCLUÍDA (`08.1`–`08.6.1`)** em `codex/f02-integration-preview` (`e7f2fc341fe556b177aab7bc597d33e4774d33f1`). Próxima evolução (manutenção `plans/022` ou RFC da Fase 09) aguarda autorização humana expressa.
